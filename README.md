@@ -21,7 +21,7 @@ A fully automated, daily newsletter that scrapes and curates the most important 
 ## How it works
 
 1. **Daily at 07:00 UTC** — `.github/workflows/update-newsletter.yml` runs `scripts/fetch_news.py` on GitHub's runners
-2. The script fetches RSS feeds + arXiv + HackerNews, deduplicates, classifies, and scores articles (aborting without publishing if fewer than 5 articles come back, so a source outage never blanks the page)
+2. The script fetches RSS feeds + arXiv + HackerNews, drops off-topic stories and unvoted HN posts, then deduplicates, classifies, and scores articles (aborting without publishing if fewer than 5 articles come back, so a source outage never blanks the page)
 3. It renders a complete `docs/index.html` with the day's top stories and commits it straight to `main`
 4. `.github/workflows/deploy-pages.yml` republishes `docs/` to the `gh-pages` branch whenever it changes, and GitHub Pages serves it immediately
 
@@ -45,7 +45,7 @@ open docs/index.html
 
 ### Curated / offline mode
 
-If live fetching isn't available (e.g. a sandboxed environment that blocks the RSS/arXiv hosts), feed a hand-curated article list through the same classify/score/render pipeline:
+If live fetching isn't available (e.g. a sandboxed environment that blocks the RSS/arXiv hosts), feed a hand-curated article list through the same classify/render pipeline. File order is kept, and the first entry becomes the featured story:
 
 ```bash
 python scripts/fetch_news.py --from-json articles.json
