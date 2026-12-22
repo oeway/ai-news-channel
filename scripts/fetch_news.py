@@ -14,7 +14,7 @@ import hashlib
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from html import escape as h
+from html import escape as h, unescape
 from typing import List, Dict, Any, Optional
 import urllib.parse
 import urllib.request
@@ -128,7 +128,30 @@ CATEGORIES: Dict[str, Dict] = {
 DEFAULT_CATEGORY    = "industry"
 MAX_PER_CATEGORY    = 6
 MAX_FEATURED_AGE_H  = 72   # featured article must be < 3 days old
+MAX_PER_SOURCE      = 3    # per section, so one feed can't fill it (relaxed if short)
+HN_MIN_POINTS       = 10   # skip brand-new Hacker News posts nobody has voted on
+HN_MAX_AGE_H        = 72
 MIN_ARTICLES        = 5    # live fetch aborts (leaving published page untouched) below this
+
+# General-interest feeds (MIT Tech Review, HN) also carry non-AI stories.
+AI_RELEVANT = re.compile(
+    r"\b(a\.?i\.?|agi|artificial intelligence|machine learning|deep learning|neural|"
+    r"llms?|language models?|agents?|agentic|chatbots?|gpt[-\w.]*|chatgpt|openai|anthropic|"
+    r"claude|gemini|deepmind|deepseek|qwen|mistral|llama|hugging ?face|copilot|"
+    r"transformers?|diffusion|robot\w*|nvidia)\b", re.I)
+
+# ─── Text helpers ────────────────────────────────────────────────────────────
+
+def clean(text: str) -> str:
+    """Strip tags, decode entities (feeds often double-encode) and collapse whitespace."""
+    text = unescape(unescape(re.sub(r"<[^>]+>", " ", text)))
+    return re.sub(r"\s+", " ", text).strip()
+
+def truncate(text: str, limit: int) -> str:
+    """Shorten at a word boundary with an ellipsis."""
+    if len(text) <= limit:
+        return text
+    return text[:limit].rsplit(" ", 1)[0].rstrip(" ,;:.–—-") + "…"
 
 # ─── HTTP ────────────────────────────────────────────────────────────────────
 
@@ -164,15 +187,8 @@ def to_dt(v: Any) -> Optional[datetime]:
     return None
 
 def age_str(dt: Optional[datetime]) -> str:
-    if dt is None:
-        return "Recently"
-    delta = datetime.now(timezone.utc) - dt
-    if delta.days == 0:
-        h_val = delta.seconds // 3600
-        return f"{delta.seconds // 60}m ago" if h_val == 0 else f"{h_val}h ago"
-    if delta.days == 1: return "Yesterday"
-    if delta.days < 7:  return f"{delta.days}d ago"
-    return dt.strftime("%b %d, %Y")
+    # The page is static, so "21m ago" would be wrong minutes later: show the date.
+    return dt.strftime("%b %d, %Y") if dt else "Recently"
 
 def long_date(dt: Optional[datetime]) -> str:
     if dt is None: return ""
@@ -196,14 +212,13 @@ def fetch_rss(cfg: Dict) -> List[Dict]:
                 val = getattr(e, attr, None)
                 if isinstance(val, list): val = val[0].get("value", "") if val else ""
                 if val:
-                    desc = re.sub(r"<[^>]+>", " ", val)
-                    desc = re.sub(r"\s+", " ", desc).strip()[:400]
+                    desc = truncate(clean(val), 600)
                     break
             dt = None
             for attr in ("published_parsed", "updated_parsed", "created_parsed"):
                 dt = to_dt(getattr(e, attr, None))
                 if dt: break
-            title = getattr(e, "title", "").strip()
+            title = clean(getattr(e, "title", ""))
             url   = getattr(e, "link",  "").strip()
             if not title or not url: continue
             articles.append({"title": title, "url": url, "desc": desc,
@@ -221,7 +236,10 @@ def fetch_hn() -> List[Dict]:
     seen: set = set()
     articles: List[Dict] = []
     for q in HN_TAGS[:4]:
-        url  = f"{HN_API}?{urllib.parse.urlencode({'query': q, 'tags': 'story', 'hitsPerPage': 15})}"
+        since = int(time.time()) - HN_MAX_AGE_H * 3600
+        url  = f"{HN_API}?" + urllib.parse.urlencode({
+            "query": q, "tags": "story", "hitsPerPage": 15,
+            "numericFilters": f"points>={HN_MIN_POINTS},created_at_i>{since}"})
         raw  = fetch(url)
         if not raw: continue
         try:
@@ -258,7 +276,7 @@ def fetch_arxiv() -> List[Dict]:
         arts = []
         for entry in root.findall("a:entry", ns):
             title  = (entry.findtext("a:title",   "", ns) or "").replace("\n", " ").strip()
-            summ   = (entry.findtext("a:summary", "", ns) or "").replace("\n", " ").strip()[:350]
+            summ   = (entry.findtext("a:summary", "", ns) or "").replace("\n", " ").strip()
             link   = (entry.findtext("a:id",      "", ns) or "").strip()
             pub    = entry.findtext("a:published", "", ns)
             cats   = [c.get("term","") for c in entry.findall("a:category", ns)]
@@ -280,8 +298,10 @@ def classify(a: Dict) -> str:
     if a.get("category"):
         return a["category"]
     text   = (a.get("title","") + " " + a.get("desc","")).lower()
-    scores = {cat: sum(1 for kw in cfg["keywords"] if kw in text)
+    # Match at word starts, so "new" doesn't hit "renewed" or "rag" hit "storage".
+    scores = {cat: sum(1 for kw in cfg["keywords"] if re.search(r"\b" + re.escape(kw), text))
               for cat, cfg in CATEGORIES.items()}
+    scores["open_source"] *= 2   # specific phrases; otherwise drowned out by generic ones
     best   = max(scores, key=lambda k: scores[k])
     return best if scores[best] > 0 else DEFAULT_CATEGORY
 
@@ -315,6 +335,19 @@ def dedup(articles: List[Dict]) -> List[Dict]:
         seen_titles.add(tkey)
         out.append(a)
     return out
+
+def is_relevant(a: Dict) -> bool:
+    return a.get("source") == "arXiv" or bool(
+        AI_RELEVANT.search(a.get("title", "") + " " + a.get("desc", "")))
+
+def pick(pool: List[Dict]) -> List[Dict]:
+    """Top stories for a section, preferring at most MAX_PER_SOURCE per source."""
+    counts: Dict[str, int] = {}
+    first, rest = [], []
+    for a in pool:
+        n = counts[a["source"]] = counts.get(a["source"], 0) + 1
+        (first if n <= MAX_PER_SOURCE else rest).append(a)
+    return (first + rest)[:MAX_PER_CATEGORY]
 
 def load_curated(path: Path) -> List[Dict]:
     raw = json.loads(path.read_text())
@@ -365,7 +398,7 @@ def source_pill(source: str, color: str = "") -> str:
 def card_html(a: Dict, cat_color: str) -> str:
     title   = h(a.get("title","Untitled"))
     url     = h(a.get("url","#"))
-    desc    = h(a.get("desc","")[:240])
+    desc    = h(truncate(a.get("desc",""), 280))
     src     = a.get("source","")
     src_c   = a.get("source_color","") or SOURCE_COLORS.get(src,"#6b7280")
     age     = age_str(a.get("date"))
@@ -393,7 +426,7 @@ def section_html(cat: str, articles: List[Dict]) -> str:
     <header class="section-hdr">
       <span class="section-icon">{cfg["icon"]}</span>
       <h2 class="section-title">{h(cfg["label"])}</h2>
-      <span class="section-count">{count} stories</span>
+      <span class="section-count">{count} {"story" if count == 1 else "stories"}</span>
     </header>
     <div class="card-grid">
       {cards}
@@ -403,7 +436,7 @@ def section_html(cat: str, articles: List[Dict]) -> str:
 def featured_html(a: Dict) -> str:
     title = h(a.get("title","Untitled"))
     url   = h(a.get("url","#"))
-    desc  = h(a.get("desc","")[:500])
+    desc  = h(truncate(a.get("desc",""), 600))
     src   = a.get("source","")
     src_c = a.get("source_color","") or SOURCE_COLORS.get(src,"#6b7280")
     age   = age_str(a.get("date"))
@@ -453,8 +486,8 @@ PAGE_CSS = r"""
   --border:    rgba(255,255,255,0.06);
   --border-h:  rgba(255,255,255,0.12);
   --text:      #e8eaf6;
-  --muted:     #64748b;
-  --dim:       #334155;
+  --muted:     #94a3b8;
+  --dim:       #7c8ba1;
   font-size: 15px;
 }
 
@@ -643,7 +676,7 @@ main { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem }
 .card-desc {
   font-size: .81rem; color: var(--muted); line-height: 1.55;
   flex-grow: 1;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical;
   overflow: hidden;
 }
 .card-link {
@@ -706,6 +739,11 @@ main { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem }
 }
 .empty-icon { font-size: 3rem; margin-bottom: 1rem }
 
+/* Four stories read better as 2×2 than 3+1 */
+@media (min-width: 769px) {
+  .card-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr) }
+}
+
 /* ── Responsive ── */
 @media (max-width: 768px) {
   .header-inner { flex-wrap: wrap }
@@ -738,8 +776,9 @@ def full_page(featured: Optional[Dict],
 
     now_str  = generated.strftime("%B %d, %Y")
     gen_iso  = generated.strftime("%Y-%m-%dT%H:%M:%SZ")
-    total    = sum(len(v) for v in sections.values())
-    src_set  = sorted({a["source"] for v in sections.values() for a in v})
+    shown    = [a for v in sections.values() for a in v] + ([featured] if featured else [])
+    total    = len(shown)
+    src_set  = sorted({a["source"] for a in shown})
 
     featured_block = ""
     if featured:
@@ -767,7 +806,7 @@ def full_page(featured: Optional[Dict],
     )
     stats_block = f'<div class="stats-bar">{stats_items}</div>' if stats_items else ""
 
-    sources_pills = "".join(f'<span>{h(s)}</span>' for s in src_set[:12])
+    sources_pills = "".join(f'<span>{h(s)}</span>' for s in src_set)
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -839,7 +878,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="AI Pulse Newsletter Generator")
     parser.add_argument("--from-json", type=Path, default=None,
                          help="Load a curated article list instead of live-fetching "
-                              "(same dedup/classify/score/render pipeline)")
+                              "(file order is kept; the first entry is featured)")
     args = parser.parse_args()
 
     print("⚡ AI Pulse Newsletter Generator", flush=True)
@@ -863,6 +902,8 @@ def main() -> None:
         all_articles.extend(fetch_hn())
         all_articles.extend(fetch_arxiv())
         print(f"  Total raw: {len(all_articles)}", flush=True)
+        all_articles = [a for a in all_articles if is_relevant(a)]
+        print(f"  AI-relevant: {len(all_articles)}", flush=True)
         if len(all_articles) < MIN_ARTICLES:
             print(f"\n❌ Only {len(all_articles)} articles fetched (need {MIN_ARTICLES}+). "
                   "Leaving published page untouched.", file=sys.stderr)
@@ -877,24 +918,26 @@ def main() -> None:
 
     # ── Sort & bucket ──
     print("\n[3/4] Scoring & sorting…", flush=True)
-    articles.sort(key=score, reverse=True)
+    if not args.from_json:
+        articles.sort(key=score, reverse=True)
 
-    sections: Dict[str, List[Dict]] = {cat: [] for cat in CATEGORIES}
-    for a in articles:
-        cat = a.get("category", DEFAULT_CATEGORY)
-        if cat in sections and len(sections[cat]) < MAX_PER_CATEGORY:
-            sections[cat].append(a)
-
-    # ── Featured ──
+    # ── Featured (shown once: not repeated in its section) ──
     featured: Optional[Dict] = None
     now = datetime.now(timezone.utc)
-    for a in articles:
-        dt = a.get("date")
-        if dt and (now - dt).total_seconds() / 3600 < MAX_FEATURED_AGE_H:
-            featured = a
-            break
+    if not args.from_json:
+        # Prefer a fresh news story over a raw paper or a Hacker News link.
+        for a in articles:
+            dt = a.get("date")
+            if (dt and (now - dt).total_seconds() / 3600 < MAX_FEATURED_AGE_H
+                    and a["source"] not in ("arXiv", "HackerNews")):
+                featured = a
+                break
     if featured is None and articles:
         featured = articles[0]
+
+    sections: Dict[str, List[Dict]] = {
+        cat: pick([a for a in articles if a is not featured and a["category"] == cat])
+        for cat in CATEGORIES}
 
     total = sum(len(v) for v in sections.values())
     print(f"  Sections: {', '.join(f'{k}:{len(v)}' for k,v in sections.items() if v)}", flush=True)
