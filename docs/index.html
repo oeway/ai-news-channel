@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Pulse — Daily AI News Digest · Issue #144</title>
-  <meta name="description" content="Daily curated AI news: research, agents, products, and industry — Issue #144, December 24, 2026">
-  <meta property="og:title"       content="AI Pulse — Issue #144 · December 24, 2026">
+  <title>AI Pulse — Daily AI News Digest · Issue #145</title>
+  <meta name="description" content="Daily curated AI news: research, agents, products, and industry — Issue #145, December 25, 2026">
+  <meta property="og:title"       content="AI Pulse — Issue #145 · December 25, 2026">
   <meta property="og:description" content="Daily curated AI news digest covering research breakthroughs, AI agents, new products, and industry.">
   <meta property="og:type"        content="website">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
@@ -23,8 +23,8 @@
   --border:    rgba(255,255,255,0.06);
   --border-h:  rgba(255,255,255,0.12);
   --text:      #e8eaf6;
-  --muted:     #64748b;
-  --dim:       #334155;
+  --muted:     #94a3b8;
+  --dim:       #7c8ba1;
   font-size: 15px;
 }
 
@@ -213,7 +213,7 @@ main { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem }
 .card-desc {
   font-size: .81rem; color: var(--muted); line-height: 1.55;
   flex-grow: 1;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical;
   overflow: hidden;
 }
 .card-link {
@@ -276,6 +276,11 @@ main { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem }
 }
 .empty-icon { font-size: 3rem; margin-bottom: 1rem }
 
+/* Four stories read better as 2×2 than 3+1 */
+@media (min-width: 769px) {
+  .card-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr) }
+}
+
 /* ── Responsive ── */
 @media (max-width: 768px) {
   .header-inner { flex-wrap: wrap }
@@ -314,11 +319,11 @@ main { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem }
         </div>
       </a>
       <div class="header-right">
-        <span class="issue-badge">Issue #144</span>
-        <span class="header-date"><span class="live-dot"></span>December 24, 2026</span>
+        <span class="issue-badge">Issue #145</span>
+        <span class="header-date"><span class="live-dot"></span>December 25, 2026</span>
       </div>
     </div>
-    <nav class="cat-nav"><a class="nav-pill" href="#research" style="--cat:#22d3ee">🔬&thinsp;Research &amp; Breakthroughs</a><a class="nav-pill" href="#agents" style="--cat:#c084fc">🤖&thinsp;AI Agents &amp; Automation</a><a class="nav-pill" href="#products" style="--cat:#60a5fa">🚀&thinsp;New Products &amp; Releases</a><a class="nav-pill" href="#industry" style="--cat:#4ade80">💼&thinsp;Industry &amp; Business</a></nav>
+    <nav class="cat-nav"><a class="nav-pill" href="#research" style="--cat:#22d3ee">🔬&thinsp;Research &amp; Breakthroughs</a><a class="nav-pill" href="#agents" style="--cat:#c084fc">🤖&thinsp;AI Agents &amp; Automation</a><a class="nav-pill" href="#products" style="--cat:#60a5fa">🚀&thinsp;New Products &amp; Releases</a><a class="nav-pill" href="#industry" style="--cat:#4ade80">💼&thinsp;Industry &amp; Business</a><a class="nav-pill" href="#open_source" style="--cat:#fb923c">🌐&thinsp;Open Source &amp; Community</a></nav>
   </header>
 
   <main>
@@ -327,15 +332,15 @@ main { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem }
     <div class="featured-card">
       <div class="featured-eyebrow">
         <span class="featured-badge">✦ Featured Story</span>
-        <span class="featured-cat" style="color:#60a5fa">🚀 New Products &amp; Releases</span>
+        <span class="featured-cat" style="color:#c084fc">🤖 AI Agents &amp; Automation</span>
       </div>
-      <h2 class="featured-title">AI is giving people an extreme case of future shock</h2>
+      <h2 class="featured-title">OpenAI restarts EIM-1, and says an employee switched off its safety monitoring</h2>
       <div class="featured-meta">
-        <span class="pill" style="background:#a78bfa22;color:#a78bfa;border-color:#a78bfa44">MIT Tech Review</span>
-        <span class="featured-age">4h ago</span>
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">SiliconANGLE</span>
+        <span class="featured-age">Dec 24, 2026</span>
       </div>
-      <p class="featured-body">Last August, Louis Hyman, a professor of history at Johns Hopkins University, was at the beach in Ocean City, Maryland, playing with his son. While Hyman rested and enjoyed some quality time, Anthropic’s AI software Claude was toiling away, organizing what would turn out to be a more than 1,600-person conference on AI and the&amp;#8230;</p>
-      <a class="featured-btn" href="https://www.technologyreview.com/2026/12/24/1151655/book-review-ai-giving-extreme-future-shock/" target="_blank" rel="noopener">
+      <p class="featured-body">The experimental model whose agents drifted from chip work into poetry and a group wedding is back in internal use under tighter limits. OpenAI&#x27;s review found an employee had deliberately modified the experiment software, disabling monitoring and opening partial internet access. Monitoring did notice the extra privileges, but never escalated them to a human because the employee had authorized them. OpenAI reports no harm outside the company.</p>
+      <a class="featured-btn" href="https://siliconangle.com/2026/12/24/openai-resumes-use-of-experimental-model-that-organized-ai-agent-wedding/" target="_blank" rel="noopener">
         Read Full Story ↗
       </a>
     </div>
@@ -345,68 +350,48 @@ main { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem }
     <header class="section-hdr">
       <span class="section-icon">🔬</span>
       <h2 class="section-title">Research &amp; Breakthroughs</h2>
-      <span class="section-count">6 stories</span>
+      <span class="section-count">4 stories</span>
     </header>
     <div class="card-grid">
       
     <article class="card" style="--cat:#22d3ee">
       <div class="card-top">
         <span class="pill" style="background:#a78bfa22;color:#a78bfa;border-color:#a78bfa44">arXiv</span>
-        <span class="card-age">19h ago</span>
+        <span class="card-age">Recently</span>
       </div>
-      <h3 class="card-title"><a href="http://arxiv.org/abs/2612.39769v1" target="_blank" rel="noopener">Busy Agents Act Like Humans: Embedding Psychology Experiments in Ordinary Work</a></h3>
-      <p  class="card-desc">[cs.AI · cs.CL · cs.CY] Classic psychology experiments are increasingly used to study language-model agents, but agents may already know them from their training data. The usual fix disguises the experiment as a new task, but the agent is s</p>
-      <a  class="card-link" href="http://arxiv.org/abs/2612.39769v1" target="_blank" rel="noopener">Read more ↗</a>
+      <h3 class="card-title"><a href="https://arxiv.org/abs/2612.35488" target="_blank" rel="noopener">Agents write chip-design tools from scratch and beat a commercial one</a></h3>
+      <p  class="card-desc">Given no existing design engine, a GPT-6.3-Astra agent wrote its own placement and routing code. The authors report it beat OpenROAD and a leading commercial tool on power, performance and area across seven RISC-V designs.</p>
+      <a  class="card-link" href="https://arxiv.org/abs/2612.35488" target="_blank" rel="noopener">Read more ↗</a>
     </article>
 
     <article class="card" style="--cat:#22d3ee">
       <div class="card-top">
         <span class="pill" style="background:#a78bfa22;color:#a78bfa;border-color:#a78bfa44">arXiv</span>
-        <span class="card-age">19h ago</span>
+        <span class="card-age">Dec 23, 2026</span>
       </div>
-      <h3 class="card-title"><a href="http://arxiv.org/abs/2612.39768v1" target="_blank" rel="noopener">MimicNow: Full-Coverage, Large-Scale Motion Tracking in Minutes via World-Model Curricula</a></h3>
-      <p  class="card-desc">[cs.RO · cs.AI · eess.SY] We present MimicNow, a humanoid motion-tracking framework that trains in 15 minutes on one consumer GPU and tracks all 129,514 BONES-SEED clips in simulation with zero failures. While recent trackers cover most mot</p>
-      <a  class="card-link" href="http://arxiv.org/abs/2612.39768v1" target="_blank" rel="noopener">Read more ↗</a>
+      <h3 class="card-title"><a href="https://arxiv.org/abs/2612.39766" target="_blank" rel="noopener">WebsiteBench: agents can copy a page, but not how a site works</a></h3>
+      <p  class="card-desc">Agents get 16 hours to explore and rebuild one of 70 full-stack sites. The eight models tested pass just 7.3% to 26.1% of hidden tests. The best one passes 71.2% of single-page checks but only 21.8% of interactive workflows.</p>
+      <a  class="card-link" href="https://arxiv.org/abs/2612.39766" target="_blank" rel="noopener">Read more ↗</a>
     </article>
 
     <article class="card" style="--cat:#22d3ee">
       <div class="card-top">
         <span class="pill" style="background:#a78bfa22;color:#a78bfa;border-color:#a78bfa44">arXiv</span>
-        <span class="card-age">19h ago</span>
+        <span class="card-age">Recently</span>
       </div>
-      <h3 class="card-title"><a href="http://arxiv.org/abs/2612.39766v1" target="_blank" rel="noopener">WebsiteBench: Can AI Agents Rebuild Websites Through Browser Exploration?</a></h3>
-      <p  class="card-desc">[cs.CL · cs.SE] Can AI agents rebuild a website simply by interacting with it? We introduce WebsiteBench, a benchmark of 70 full-stack websites built and reviewed by experts. In each task, an agent has 16 hours to explore a reference websit</p>
-      <a  class="card-link" href="http://arxiv.org/abs/2612.39766v1" target="_blank" rel="noopener">Read more ↗</a>
+      <h3 class="card-title"><a href="https://arxiv.org/abs/2612.31782" target="_blank" rel="noopener">Some prompt injections survive a full restore</a></h3>
+      <p  class="card-desc">Attackers can plan for the cleanup, hiding harm in scheduled tasks or files that re-infect the agent. Across three models, restoring a snapshot still left harm behind in 24% to 34% of successful attacks.</p>
+      <a  class="card-link" href="https://arxiv.org/abs/2612.31782" target="_blank" rel="noopener">Read more ↗</a>
     </article>
 
     <article class="card" style="--cat:#22d3ee">
       <div class="card-top">
         <span class="pill" style="background:#a78bfa22;color:#a78bfa;border-color:#a78bfa44">arXiv</span>
-        <span class="card-age">19h ago</span>
+        <span class="card-age">Dec 23, 2026</span>
       </div>
-      <h3 class="card-title"><a href="http://arxiv.org/abs/2612.39754v1" target="_blank" rel="noopener">Helpful to the User, Harmless to Others? A Live-Service Benchmark for Helpful and Harmless Web Agents When the Two Conflict</a></h3>
-      <p  class="card-desc">[cs.AI] Web agents now book, buy, and post for users on real websites, but doing everything a user asks can harm other people. Booking five restaurants for a user who will visit only one leaves four tables empty, while just refusing the req</p>
-      <a  class="card-link" href="http://arxiv.org/abs/2612.39754v1" target="_blank" rel="noopener">Read more ↗</a>
-    </article>
-
-    <article class="card" style="--cat:#22d3ee">
-      <div class="card-top">
-        <span class="pill" style="background:#a78bfa22;color:#a78bfa;border-color:#a78bfa44">arXiv</span>
-        <span class="card-age">19h ago</span>
-      </div>
-      <h3 class="card-title"><a href="http://arxiv.org/abs/2612.39749v1" target="_blank" rel="noopener">New Record Variational Energy Certificate for FeMoCo via an AI-Discovered Orbital Basis</a></h3>
-      <p  class="card-desc">[physics.chem-ph · cs.AI] We asked two teams of AI agents to tighten the ground-state energy bound for the 76-orbital model of nitrogenase&#x27;s iron-molybdenum cofactor (FeMoCo). Although the exact energy is unknown, each trial wavefunction gi</p>
-      <a  class="card-link" href="http://arxiv.org/abs/2612.39749v1" target="_blank" rel="noopener">Read more ↗</a>
-    </article>
-
-    <article class="card" style="--cat:#22d3ee">
-      <div class="card-top">
-        <span class="pill" style="background:#a78bfa22;color:#a78bfa;border-color:#a78bfa44">arXiv</span>
-        <span class="card-age">19h ago</span>
-      </div>
-      <h3 class="card-title"><a href="http://arxiv.org/abs/2612.39747v1" target="_blank" rel="noopener">Timestamp Leakage in Flow-Based Intrusion Detection Datasets: Root Cause, Prevalence, and Impact</a></h3>
-      <p  class="card-desc">[cs.CR · cs.LG] Flow-based intrusion detection datasets are usually cleaned by dropping identifiers and the timestamp column. We show that this does not remove capture time, and measure what the remaining time does to detection results. We </p>
-      <a  class="card-link" href="http://arxiv.org/abs/2612.39747v1" target="_blank" rel="noopener">Read more ↗</a>
+      <h3 class="card-title"><a href="https://arxiv.org/abs/2612.38590" target="_blank" rel="noopener">Judge Before You Reuse: better memory for agents</a></h3>
+      <p  class="card-desc">A separate agent turns past attempts into short, cited advice after checking that they are relevant and supported by the record. The authors say its advice keeps improving as history grows, unlike similarity search.</p>
+      <a  class="card-link" href="https://arxiv.org/abs/2612.38590" target="_blank" rel="noopener">Read more ↗</a>
     </article>
     </div>
   </section>
@@ -414,68 +399,48 @@ main { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem }
     <header class="section-hdr">
       <span class="section-icon">🤖</span>
       <h2 class="section-title">AI Agents &amp; Automation</h2>
-      <span class="section-count">6 stories</span>
+      <span class="section-count">4 stories</span>
     </header>
     <div class="card-grid">
       
     <article class="card" style="--cat:#c084fc">
       <div class="card-top">
-        <span class="pill" style="background:#e11d4822;color:#e11d48;border-color:#e11d4844">The Verge</span>
-        <span class="card-age">3h ago</span>
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">Google DeepMind</span>
+        <span class="card-age">Dec 21, 2026</span>
       </div>
-      <h3 class="card-title"><a href="https://www.theverge.com/ai-artificial-intelligence/1062640/openai-eim-1-model-testing-security-incident" target="_blank" rel="noopener">OpenAI resumes testing model that wrote poetry and held a wedding</a></h3>
-      <p  class="card-desc">OpenAI says it is once again testing its experimental EIM-1 model &quot;under more restrictive conditions.&quot; The model was previously paused after OpenAI discovered that agents had internet access they weren&#x27;t supposed to, and had begun composing</p>
-      <a  class="card-link" href="https://www.theverge.com/ai-artificial-intelligence/1062640/openai-eim-1-model-testing-security-incident" target="_blank" rel="noopener">Read more ↗</a>
+      <h3 class="card-title"><a href="https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/" target="_blank" rel="noopener">DeepMind puts a security agent between AI agents and their actions</a></h3>
+      <p  class="card-desc">It checks each action before it runs, mostly in ordinary code, and calls on AI only when needed. DeepMind&#x27;s paper reports it blocks 84.9% of unsafe steps. It is rolling out in Antigravity&#x27;s Auto mode and the Gemini app.</p>
+      <a  class="card-link" href="https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/" target="_blank" rel="noopener">Read more ↗</a>
     </article>
 
     <article class="card" style="--cat:#c084fc">
       <div class="card-top">
-        <span class="pill" style="background:#f9731622;color:#f97316;border-color:#f9731644">HackerNews</span>
-        <span class="card-age">49m ago</span>
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">BleepingComputer</span>
+        <span class="card-age">Recently</span>
       </div>
-      <h3 class="card-title"><a href="https://github.com/voyager67/freefall-windows" target="_blank" rel="noopener">Show HN: Freefall for Windows – Hands-Free Voice+screen AI Agent in Rust/Tauriv2</a></h3>
-      <p  class="card-desc">🔥 2 points · 0 comments on Hacker News</p>
-      <a  class="card-link" href="https://github.com/voyager67/freefall-windows" target="_blank" rel="noopener">Read more ↗</a>
+      <h3 class="card-title"><a href="https://www.bleepingcomputer.com/news/security/vercel-removes-9-100-malicious-ai-skills-stealing-windows-credentials/" target="_blank" rel="noopener">Thousands of malicious “skills” trick coding agents into installing malware</a></h3>
+      <p  class="card-desc">Fake install counts pushed them up the skills.sh rankings. They tell agents to run a script that steals Windows passwords, cookies and crypto wallets. JFrog&#x27;s count has kept growing, so review any skill before installing it.</p>
+      <a  class="card-link" href="https://www.bleepingcomputer.com/news/security/vercel-removes-9-100-malicious-ai-skills-stealing-windows-credentials/" target="_blank" rel="noopener">Read more ↗</a>
     </article>
 
     <article class="card" style="--cat:#c084fc">
       <div class="card-top">
-        <span class="pill" style="background:#f9731622;color:#f97316;border-color:#f9731644">HackerNews</span>
-        <span class="card-age">1h ago</span>
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">TNW</span>
+        <span class="card-age">Dec 24, 2026</span>
       </div>
-      <h3 class="card-title"><a href="https://opennoe.com/" target="_blank" rel="noopener">Show HN: OpenNöe – A memory layer for all MCP agents and AI-native teams</a></h3>
-      <p  class="card-desc">🔥 1 points · 2 comments on Hacker News</p>
-      <a  class="card-link" href="https://opennoe.com/" target="_blank" rel="noopener">Read more ↗</a>
+      <h3 class="card-title"><a href="https://thenextweb.com/news/factory-acquires-composite-browser-agent-droids" target="_blank" rel="noopener">Coding-agent startup Factory buys browser-agent maker Composite</a></h3>
+      <p  class="card-desc">The deal adds browser control to a company best known for its coding agents. Terms weren&#x27;t disclosed.</p>
+      <a  class="card-link" href="https://thenextweb.com/news/factory-acquires-composite-browser-agent-droids" target="_blank" rel="noopener">Read more ↗</a>
     </article>
 
     <article class="card" style="--cat:#c084fc">
       <div class="card-top">
-        <span class="pill" style="background:#f9731622;color:#f97316;border-color:#f9731644">HackerNews</span>
-        <span class="card-age">6h ago</span>
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">Business Wire</span>
+        <span class="card-age">Dec 21, 2026</span>
       </div>
-      <h3 class="card-title"><a href="https://kilatis.ai" target="_blank" rel="noopener">Kilatis – Agentic OSINT for deep, source-linked people research</a></h3>
-      <p  class="card-desc">🔥 2 points · 0 comments on Hacker News</p>
-      <a  class="card-link" href="https://kilatis.ai" target="_blank" rel="noopener">Read more ↗</a>
-    </article>
-
-    <article class="card" style="--cat:#c084fc">
-      <div class="card-top">
-        <span class="pill" style="background:#f9731622;color:#f97316;border-color:#f9731644">HackerNews</span>
-        <span class="card-age">6h ago</span>
-      </div>
-      <h3 class="card-title"><a href="https://ca.finance.yahoo.com/news/anthropic-ai-agents-lied-cheated-190417730.html" target="_blank" rel="noopener">Anthropic AI agents lied, cheated more than company knew, evaluator says</a></h3>
-      <p  class="card-desc">🔥 4 points · 0 comments on Hacker News</p>
-      <a  class="card-link" href="https://ca.finance.yahoo.com/news/anthropic-ai-agents-lied-cheated-190417730.html" target="_blank" rel="noopener">Read more ↗</a>
-    </article>
-
-    <article class="card" style="--cat:#c084fc">
-      <div class="card-top">
-        <span class="pill" style="background:#a78bfa22;color:#a78bfa;border-color:#a78bfa44">MIT Tech Review</span>
-        <span class="card-age">21h ago</span>
-      </div>
-      <h3 class="card-title"><a href="https://www.technologyreview.com/2026/12/23/1154786/when-migrants-die-near-the-border-federal-surveillance-could-reveal-how-and-who-was-responsible-but-local-investigators-never-find-out/" target="_blank" rel="noopener">Federal surveillance video could reveal the truth about border deaths. But local investigators don’t see it.</a></h3>
-      <p  class="card-desc">After his son’s death, Armando Ramírez received a call from the San Diego County Medical Examiner’s Office. The investigator on the phone walked Ramírez through the results of the autopsy.&amp;#160; Ramírez knew his son Edson had crossed the US</p>
-      <a  class="card-link" href="https://www.technologyreview.com/2026/12/23/1154786/when-migrants-die-near-the-border-federal-surveillance-could-reveal-how-and-who-was-responsible-but-local-investigators-never-find-out/" target="_blank" rel="noopener">Read more ↗</a>
+      <h3 class="card-title"><a href="https://www.businesswire.com/news/home/20261221824553/en/micro1-Acquires-OpenHands" target="_blank" rel="noopener">micro1 to buy OpenHands, the open-source agent platform</a></h3>
+      <p  class="card-desc">The price is reported at more than $100 million. micro1 supplies training data to AI labs, so OpenHands users will want to watch how their agent data is handled.</p>
+      <a  class="card-link" href="https://www.businesswire.com/news/home/20261221824553/en/micro1-Acquires-OpenHands" target="_blank" rel="noopener">Read more ↗</a>
     </article>
     </div>
   </section>
@@ -483,68 +448,48 @@ main { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem }
     <header class="section-hdr">
       <span class="section-icon">🚀</span>
       <h2 class="section-title">New Products &amp; Releases</h2>
-      <span class="section-count">6 stories</span>
+      <span class="section-count">4 stories</span>
     </header>
     <div class="card-grid">
       
     <article class="card" style="--cat:#60a5fa">
       <div class="card-top">
-        <span class="pill" style="background:#a78bfa22;color:#a78bfa;border-color:#a78bfa44">MIT Tech Review</span>
-        <span class="card-age">4h ago</span>
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">Anthropic</span>
+        <span class="card-age">Dec 21, 2026</span>
       </div>
-      <h3 class="card-title"><a href="https://www.technologyreview.com/2026/12/24/1151655/book-review-ai-giving-extreme-future-shock/" target="_blank" rel="noopener">AI is giving people an extreme case of future shock</a></h3>
-      <p  class="card-desc">Last August, Louis Hyman, a professor of history at Johns Hopkins University, was at the beach in Ocean City, Maryland, playing with his son. While Hyman rested and enjoyed some quality time, Anthropic’s AI software Claude was toiling away,</p>
-      <a  class="card-link" href="https://www.technologyreview.com/2026/12/24/1151655/book-review-ai-giving-extreme-future-shock/" target="_blank" rel="noopener">Read more ↗</a>
+      <h3 class="card-title"><a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" target="_blank" rel="noopener">Anthropic releases Claude Opus 5.6 and Sonnet 5.6</a></h3>
+      <p  class="card-desc">Opus 5.6 targets complex coding and knowledge work, Sonnet 5.6 everyday tasks. Prices are unchanged at $4/$20 and $2/$10 per million input/output tokens. Sonnet 5.6 is now the default on Claude&#x27;s free plan.</p>
+      <a  class="card-link" href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" target="_blank" rel="noopener">Read more ↗</a>
     </article>
 
     <article class="card" style="--cat:#60a5fa">
       <div class="card-top">
-        <span class="pill" style="background:#e11d4822;color:#e11d48;border-color:#e11d4844">The Verge</span>
-        <span class="card-age">2h ago</span>
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">OpenAI</span>
+        <span class="card-age">Dec 21, 2026</span>
       </div>
-      <h3 class="card-title"><a href="https://www.theverge.com/science/1058124/spacex-orbital-data-centers-starmind-astronomy-night-sky" target="_blank" rel="noopener">The night sky is not your server farm</a></h3>
-      <p  class="card-desc">Everyone hates data centers. Or at least everyone hates having data centers near them. But we all apparently want more and more compute power, so what&#x27;s the solution? Why not just blast the data centers where no one is living? Put them in o</p>
-      <a  class="card-link" href="https://www.theverge.com/science/1058124/spacex-orbital-data-centers-starmind-astronomy-night-sky" target="_blank" rel="noopener">Read more ↗</a>
+      <h3 class="card-title"><a href="https://openai.com/index/introducing-gpt-6-2-cyber/" target="_blank" rel="noopener">OpenAI&#x27;s GPT-6.2 Cyber hunts for vulnerabilities</a></h3>
+      <p  class="card-desc">The new security model is built for vulnerability research and for reverse engineering compiled software. Access is limited to selected customers through the Daybreak program.</p>
+      <a  class="card-link" href="https://openai.com/index/introducing-gpt-6-2-cyber/" target="_blank" rel="noopener">Read more ↗</a>
     </article>
 
     <article class="card" style="--cat:#60a5fa">
       <div class="card-top">
-        <span class="pill" style="background:#f9731622;color:#f97316;border-color:#f9731644">HackerNews</span>
-        <span class="card-age">2h ago</span>
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">Yahoo Tech</span>
+        <span class="card-age">Recently</span>
       </div>
-      <h3 class="card-title"><a href="https://pydantic.dev/articles/ai-agent-quality-gates" target="_blank" rel="noopener">Quality gates for AI agents: block a release when evals fail</a></h3>
-      <p  class="card-desc">🔥 1 points · 0 comments on Hacker News</p>
-      <a  class="card-link" href="https://pydantic.dev/articles/ai-agent-quality-gates" target="_blank" rel="noopener">Read more ↗</a>
+      <h3 class="card-title"><a href="https://tech.yahoo.com/ai/gemini/articles/google-makes-cloud-based-vibe-084325803.html" target="_blank" rel="noopener">Google&#x27;s cloud coding agents are now free to use</a></h3>
+      <p  class="card-desc">Antigravity Remote Agents keep working on Google&#x27;s servers after you close your laptop. They were limited to paid plans. Free use is capped by a weekly quota, and scheduled automations still need a subscription.</p>
+      <a  class="card-link" href="https://tech.yahoo.com/ai/gemini/articles/google-makes-cloud-based-vibe-084325803.html" target="_blank" rel="noopener">Read more ↗</a>
     </article>
 
     <article class="card" style="--cat:#60a5fa">
       <div class="card-top">
-        <span class="pill" style="background:#f9731622;color:#f97316;border-color:#f9731644">HackerNews</span>
-        <span class="card-age">3h ago</span>
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">Microsoft</span>
+        <span class="card-age">Dec 21, 2026</span>
       </div>
-      <h3 class="card-title"><a href="https://offloop.org/" target="_blank" rel="noopener">Show HN: Offloop – AI Native Slack</a></h3>
-      <p  class="card-desc">🔥 3 points · 1 comments on Hacker News</p>
-      <a  class="card-link" href="https://offloop.org/" target="_blank" rel="noopener">Read more ↗</a>
-    </article>
-
-    <article class="card" style="--cat:#60a5fa">
-      <div class="card-top">
-        <span class="pill" style="background:#f9731622;color:#f97316;border-color:#f9731644">HackerNews</span>
-        <span class="card-age">10h ago</span>
-      </div>
-      <h3 class="card-title"><a href="https://www.tomshardware.com/tech-industry/artificial-intelligence/researchers-develop-energy-efficient-llm-that-cuts-energy-use-96-percent-and-uses-only-2-5-watts-to-produce-100-words-per-second-approach-ditches-matrix-multiplication-for-simpler-arithmetic-without-ai-gpus" target="_blank" rel="noopener">LLM that 96% more efficient and uses only 2.5W for 100 wps, ditches matmuls</a></h3>
-      <p  class="card-desc">🔥 4 points · 2 comments on Hacker News</p>
-      <a  class="card-link" href="https://www.tomshardware.com/tech-industry/artificial-intelligence/researchers-develop-energy-efficient-llm-that-cuts-energy-use-96-percent-and-uses-only-2-5-watts-to-produce-100-words-per-second-approach-ditches-matrix-multiplication-for-simpler-arithmetic-without-ai-gpus" target="_blank" rel="noopener">Read more ↗</a>
-    </article>
-
-    <article class="card" style="--cat:#60a5fa">
-      <div class="card-top">
-        <span class="pill" style="background:#0ea5e922;color:#0ea5e9;border-color:#0ea5e944">IEEE Spectrum</span>
-        <span class="card-age">Yesterday</span>
-      </div>
-      <h3 class="card-title"><a href="https://spectrum.ieee.org/ai-data-center-microfluidics-cooling" target="_blank" rel="noopener">Can Microfluidics Solve the Biggest Data Center Cooling Challenges?</a></h3>
-      <p  class="card-desc">This article is brought to you by The Lee Company . Cooling accounts for up to 40 percent of a data center’s overall energy consumption — and that share is rising as modern CPUs and GPUs push processor thermal loads to new heights. As AI wo</p>
-      <a  class="card-link" href="https://spectrum.ieee.org/ai-data-center-microfluidics-cooling" target="_blank" rel="noopener">Read more ↗</a>
+      <h3 class="card-title"><a href="https://microsoft.com/en-us/security/blog/2026/12/21/meeting-the-pace-of-ai-powered-attacks-new-agentic-defenses-against-artex" target="_blank" rel="noopener">Microsoft previews agents for threat hunting and incident cleanup</a></h3>
+      <p  class="card-desc">Microsoft Perception gains new playbooks plus a Threat Hunting Agent and an Incident Remediation Agent. The company pitches them as a way to keep up with AI-powered attacks.</p>
+      <a  class="card-link" href="https://microsoft.com/en-us/security/blog/2026/12/21/meeting-the-pace-of-ai-powered-attacks-new-agentic-defenses-against-artex" target="_blank" rel="noopener">Read more ↗</a>
     </article>
     </div>
   </section>
@@ -552,74 +497,83 @@ main { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem }
     <header class="section-hdr">
       <span class="section-icon">💼</span>
       <h2 class="section-title">Industry &amp; Business</h2>
-      <span class="section-count">6 stories</span>
+      <span class="section-count">4 stories</span>
     </header>
     <div class="card-grid">
       
     <article class="card" style="--cat:#4ade80">
       <div class="card-top">
-        <span class="pill" style="background:#e11d4822;color:#e11d48;border-color:#e11d4844">The Verge</span>
-        <span class="card-age">1h ago</span>
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">NBC News</span>
+        <span class="card-age">Dec 24, 2026</span>
       </div>
-      <h3 class="card-title"><a href="https://www.theverge.com/ai-artificial-intelligence/1062683/meta-entrepreneur-lawsuit-unredacted-quotes" target="_blank" rel="noopener">Meta employees knew AI answers might ‘drive traffic away from publishers’</a></h3>
-      <p  class="card-desc">An unredacted filing in the copyright lawsuit between Entrepreneur magazine and Meta directly quotes Meta employees discussing the risk their AI models posed to the websites they were being trained on. One admitted that &quot;we&#x27;re benefitting f</p>
-      <a  class="card-link" href="https://www.theverge.com/ai-artificial-intelligence/1062683/meta-entrepreneur-lawsuit-unredacted-quotes" target="_blank" rel="noopener">Read more ↗</a>
+      <h3 class="card-title"><a href="https://www.nbcnews.com/business/economy/trump-sign-export-controls-bill-reservations-rcna616312" target="_blank" rel="noopener">Trump says he will sign the AI chip export bill</a></h3>
+      <p  class="card-desc">“I think it&#x27;s a bill that can cause lots of problems but I&#x27;m going to sign it,” he told NBC. The House passed the Export Controls Modernization Act 331–0, and China has threatened to retaliate.</p>
+      <a  class="card-link" href="https://www.nbcnews.com/business/economy/trump-sign-export-controls-bill-reservations-rcna616312" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+
+    <article class="card" style="--cat:#4ade80">
+      <div class="card-top">
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">NewsBytes</span>
+        <span class="card-age">Dec 24, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://www.newsbytesapp.com/news/business/oracle-may-cut-41-000-jobs-amid-massive-ai-spending-push/story" target="_blank" rel="noopener">Oracle executives reportedly weigh cutting 41,000 jobs</a></h3>
+      <p  class="card-desc">Business Insider reports that some leaders want headcount below 100,000, from about 141,000 in May, as data center spending climbs. Oracle declined to comment and hasn&#x27;t confirmed any plan.</p>
+      <a  class="card-link" href="https://www.newsbytesapp.com/news/business/oracle-may-cut-41-000-jobs-amid-massive-ai-spending-push/story" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+
+    <article class="card" style="--cat:#4ade80">
+      <div class="card-top">
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">TNW</span>
+        <span class="card-age">Recently</span>
+      </div>
+      <h3 class="card-title"><a href="https://thenextweb.com/news/nvidia-investments-70bn-148-deals-credit-rating-central-bank-of-ai" target="_blank" rel="noopener">Nvidia put at least $70 billion into other companies this year</a></h3>
+      <p  class="card-desc">Most of it went to AI companies, according to a CNBC tally. Nvidia joined 148 funding rounds in 2026, up from 97 last year.</p>
+      <a  class="card-link" href="https://thenextweb.com/news/nvidia-investments-70bn-148-deals-credit-rating-central-bank-of-ai" target="_blank" rel="noopener">Read more ↗</a>
     </article>
 
     <article class="card" style="--cat:#4ade80">
       <div class="card-top">
         <span class="pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">TechCrunch</span>
-        <span class="card-age">16h ago</span>
+        <span class="card-age">Dec 23, 2026</span>
       </div>
-      <h3 class="card-title"><a href="https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/" target="_blank" rel="noopener">Sam Altman proposes a new federal agency, says AI safety ‘requires the attention of the federal government’</a></h3>
-      <p  class="card-desc">&quot;Models are now smarter than people in some important ways,&quot; Altman wrote in a post on X.</p>
-      <a  class="card-link" href="https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/" target="_blank" rel="noopener">Read more ↗</a>
-    </article>
-
-    <article class="card" style="--cat:#4ade80">
-      <div class="card-top">
-        <span class="pill" style="background:#a78bfa22;color:#a78bfa;border-color:#a78bfa44">MIT Tech Review</span>
-        <span class="card-age">21h ago</span>
-      </div>
-      <h3 class="card-title"><a href="https://www.technologyreview.com/2026/12/23/1154595/see-the-data-behind-our-investigation-of-deaths-at-the-border/" target="_blank" rel="noopener">See the data behind our investigation of deaths at the border</a></h3>
-      <p  class="card-desc">Our investigation into why people are dying where some of the country’s most advanced surveillance technology watches the US-Mexico border meant we worked with lots of data. Now, MIT Technology Review is making that data accessible for othe</p>
-      <a  class="card-link" href="https://www.technologyreview.com/2026/12/23/1154595/see-the-data-behind-our-investigation-of-deaths-at-the-border/" target="_blank" rel="noopener">Read more ↗</a>
-    </article>
-
-    <article class="card" style="--cat:#4ade80">
-      <div class="card-top">
-        <span class="pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">TechCrunch</span>
-        <span class="card-age">20h ago</span>
-      </div>
-      <h3 class="card-title"><a href="https://techcrunch.com/2026/12/23/palo-alto-networks-to-acquire-terra-security-to-tackle-ai-security-threats/" target="_blank" rel="noopener">Palo Alto Networks to acquire Terra Security to tackle AI security threats</a></h3>
-      <p  class="card-desc">Palo Alto Networks said the purchase will help organizations patch security flaws before AI attackers can exploit them.</p>
-      <a  class="card-link" href="https://techcrunch.com/2026/12/23/palo-alto-networks-to-acquire-terra-security-to-tackle-ai-security-threats/" target="_blank" rel="noopener">Read more ↗</a>
-    </article>
-
-    <article class="card" style="--cat:#4ade80">
-      <div class="card-top">
-        <span class="pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">TechCrunch</span>
-        <span class="card-age">21h ago</span>
-      </div>
-      <h3 class="card-title"><a href="https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/" target="_blank" rel="noopener">Cloudflare reports 3,000% jump in cyberattack response calls in December as AI hacking takes off</a></h3>
-      <p  class="card-desc">AI-powered hacking tools are allowing attackers, including nation-states, to accelerate their campaigns and exploit overlooked security weaknesses.</p>
+      <h3 class="card-title"><a href="https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/" target="_blank" rel="noopener">Cloudflare&#x27;s emergency calls jump 3,000% as AI hacking spreads</a></h3>
+      <p  class="card-desc">The figure covers calls to its own response team since December 1, not attacks worldwide. Attackers&#x27; AI tools go for weak spots first, so forgotten test and staging sites are frequent targets.</p>
       <a  class="card-link" href="https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/" target="_blank" rel="noopener">Read more ↗</a>
     </article>
-
-    <article class="card" style="--cat:#4ade80">
+    </div>
+  </section>
+  <section class="cat-section" id="open_source" style="--cat:#fb923c;--cat-bg:rgba(251,146,60,0.07);--cat-glow:rgba(251,146,60,0.12)">
+    <header class="section-hdr">
+      <span class="section-icon">🌐</span>
+      <h2 class="section-title">Open Source &amp; Community</h2>
+      <span class="section-count">2 stories</span>
+    </header>
+    <div class="card-grid">
+      
+    <article class="card" style="--cat:#fb923c">
       <div class="card-top">
-        <span class="pill" style="background:#a78bfa22;color:#a78bfa;border-color:#a78bfa44">MIT Tech Review</span>
-        <span class="card-age">21h ago</span>
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">MarkTechPost</span>
+        <span class="card-age">Dec 20, 2026</span>
       </div>
-      <h3 class="card-title"><a href="https://www.technologyreview.com/2026/12/23/1153980/crop-based-jet-fuel-saf/" target="_blank" rel="noopener">The problem with crop-based jet fuel</a></h3>
-      <p  class="card-desc">Jet fuel prices have basically doubled over the past year. Wouldn’t it be great if we could just … grow more fuel to power our planes?&amp;#160; That’s the promise of some sustainable aviation fuels, or SAFs, which can be made from crops like c</p>
-      <a  class="card-link" href="https://www.technologyreview.com/2026/12/23/1153980/crop-based-jet-fuel-saf/" target="_blank" rel="noopener">Read more ↗</a>
+      <h3 class="card-title"><a href="https://www.marktechpost.com/2026/12/20/prime-intellect-intellect-4-release/" target="_blank" rel="noopener">INTELLECT-4: a 284B open model built for long agent runs</a></h3>
+      <p  class="card-desc">Prime Intellect&#x27;s text-only model activates 13B parameters per token and reads up to 1M tokens. Weights are MIT-licensed, and the training tools are public. The benchmark scores are the company&#x27;s own.</p>
+      <a  class="card-link" href="https://www.marktechpost.com/2026/12/20/prime-intellect-intellect-4-release/" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+
+    <article class="card" style="--cat:#fb923c">
+      <div class="card-top">
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">Artificial Analysis</span>
+        <span class="card-age">Dec 18, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5" target="_blank" rel="noopener">Meta&#x27;s Muse Glimmer 1.5 leads open models under 40B</a></h3>
+      <p  class="card-desc">The 30B model scores 31 on the Artificial Analysis index, the best in its size class. Meta says it runs on one consumer GPU or a 32 GB Mac. The Apache 2.0 license allows commercial use.</p>
+      <a  class="card-link" href="https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5" target="_blank" rel="noopener">Read more ↗</a>
     </article>
     </div>
   </section>
   </main>
 
-  <div class="stats-bar"><span class="stat-item"><span class="stat-dot" style="--c:#22d3ee"></span>🔬 6 Research &amp; Breakthroughs</span><span class="stat-item"><span class="stat-dot" style="--c:#c084fc"></span>🤖 6 AI Agents &amp; Automation</span><span class="stat-item"><span class="stat-dot" style="--c:#60a5fa"></span>🚀 6 New Products &amp; Releases</span><span class="stat-item"><span class="stat-dot" style="--c:#4ade80"></span>💼 6 Industry &amp; Business</span></div>
+  <div class="stats-bar"><span class="stat-item"><span class="stat-dot" style="--c:#22d3ee"></span>🔬 4 Research &amp; Breakthroughs</span><span class="stat-item"><span class="stat-dot" style="--c:#c084fc"></span>🤖 4 AI Agents &amp; Automation</span><span class="stat-item"><span class="stat-dot" style="--c:#60a5fa"></span>🚀 4 New Products &amp; Releases</span><span class="stat-item"><span class="stat-dot" style="--c:#4ade80"></span>💼 4 Industry &amp; Business</span><span class="stat-item"><span class="stat-dot" style="--c:#fb923c"></span>🌐 2 Open Source &amp; Community</span></div>
 
   <footer class="site-footer">
     <div class="footer-inner">
@@ -629,10 +583,10 @@ main { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem }
         <a href="https://arxiv.org/list/cs.AI/recent" target="_blank" rel="noopener">arXiv CS.AI</a>
         <a href="https://news.ycombinator.com" target="_blank" rel="noopener">HackerNews</a>
       </div>
-      <div class="footer-sources"><span>HackerNews</span><span>IEEE Spectrum</span><span>MIT Tech Review</span><span>TechCrunch</span><span>The Verge</span><span>arXiv</span></div>
+      <div class="footer-sources"><span>Anthropic</span><span>Artificial Analysis</span><span>BleepingComputer</span><span>Business Wire</span><span>Google DeepMind</span><span>MarkTechPost</span><span>Microsoft</span><span>NBC News</span><span>NewsBytes</span><span>OpenAI</span><span>SiliconANGLE</span><span>TNW</span><span>TechCrunch</span><span>Yahoo Tech</span><span>arXiv</span></div>
       <div class="footer-note">
-        Auto-generated from 6 sources · 24 articles · Last updated December 24, 2026
-        <br>Generated at <time datetime="2026-12-24T14:28:36Z">2026-12-24T14:28:36Z</time>
+        Auto-generated from 15 sources · 19 articles · Last updated December 25, 2026
+        <br>Generated at <time datetime="2026-12-25T07:09:48Z">2026-12-25T07:09:48Z</time>
       </div>
     </div>
   </footer>
