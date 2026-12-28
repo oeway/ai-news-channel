@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Pulse — Daily AI News Digest · Curated Edition</title>
+  <meta name="description" content="Daily curated AI news: research, agents, products, and industry — Curated Edition, December 28, 2026">
+  <meta property="og:title"       content="AI Pulse — Curated Edition · December 28, 2026">
+  <meta property="og:description" content="Daily curated AI news digest covering research breakthroughs, AI agents, new products, and industry.">
+  <meta property="og:type"        content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
+
+:root {
+  --bg:        #07071a;
+  --surface:   #0d0d24;
+  --card:      #111128;
+  --card-h:    #16163a;
+  --border:    rgba(255,255,255,0.06);
+  --border-h:  rgba(255,255,255,0.12);
+  --text:      #e8eaf6;
+  --muted:     #64748b;
+  --dim:       #334155;
+  font-size: 15px;
+}
+
+html { scroll-behavior: smooth }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+a { color: inherit; }
+
+/* ── Background radial glows ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 10%,  rgba(99,102,241,.08) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 80% 80%,  rgba(6,182,212,.06)  0%, transparent 70%);
+}
+
+.page { position: relative; z-index: 1; }
+
+/* ── Header ── */
+.site-header {
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(13,13,36,.98) 0%, rgba(7,7,26,.9) 100%);
+  backdrop-filter: blur(12px);
+  position: sticky; top: 0; z-index: 100;
+}
+.header-inner {
+  max-width: 1160px; margin: 0 auto;
+  padding: .9rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.brand { display: flex; align-items: center; gap: .75rem; text-decoration: none }
+.brand-logo { font-size: 1.7rem; line-height: 1 }
+.brand-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.35rem; font-weight: 700;
+  background: linear-gradient(135deg, #a78bfa 0%, #38bdf8 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.brand-sub { font-size: .72rem; color: var(--muted); margin-top: 1px }
+
+.header-right { display: flex; align-items: center; gap: .75rem; flex-shrink: 0 }
+.issue-badge {
+  font-size: .72rem; font-weight: 700; letter-spacing: .07em;
+  background: linear-gradient(135deg, rgba(167,139,250,.15), rgba(56,189,248,.15));
+  border: 1px solid rgba(167,139,250,.3);
+  color: #a78bfa; padding: .25rem .7rem; border-radius: 20px;
+}
+.header-date { font-size: .8rem; color: var(--muted) }
+.live-dot {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: #22c55e; margin-right: .3rem;
+  animation: pulse-dot 2.5s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(34,197,94,.4) }
+  50%      { opacity: .7; box-shadow: 0 0 0 5px rgba(34,197,94,0) }
+}
+
+/* ── Category nav ── */
+.cat-nav {
+  max-width: 1160px; margin: 0 auto;
+  padding: .9rem 1.5rem;
+  display: flex; gap: .5rem; flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+}
+.nav-pill {
+  font-size: .78rem; font-weight: 500;
+  padding: .3rem .75rem; border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--cat) 30%, transparent);
+  color: var(--cat); text-decoration: none;
+  transition: background .15s, transform .15s;
+  white-space: nowrap;
+}
+.nav-pill:hover {
+  background: color-mix(in srgb, var(--cat) 12%, transparent);
+  transform: translateY(-1px);
+}
+
+/* ── Main ── */
+main { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem }
+
+/* ── Featured ── */
+.featured-wrap { margin-bottom: 2.5rem }
+.featured-card {
+  background: linear-gradient(135deg, #14103a 0%, #0e0e28 60%, #0a1428 100%);
+  border: 1px solid rgba(167,139,250,.22);
+  border-radius: 18px; padding: 2rem 2.5rem;
+  position: relative; overflow: hidden;
+}
+.featured-card::after {
+  content: ''; position: absolute; top: -80px; right: -80px;
+  width: 350px; height: 350px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(99,102,241,.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.featured-eyebrow {
+  display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem
+}
+.featured-badge {
+  font-size: .72rem; font-weight: 700; letter-spacing: .1em;
+  color: #a78bfa; text-transform: uppercase;
+}
+.featured-cat { font-size: .78rem; font-weight: 500 }
+.featured-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(1.3rem,3vw,1.9rem); font-weight: 700;
+  line-height: 1.3; margin-bottom: 1rem;
+}
+.featured-meta { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem }
+.featured-age  { font-size: .8rem; color: var(--muted) }
+.featured-body { color: #94a3b8; line-height: 1.7; margin-bottom: 1.5rem; max-width: 680px }
+.featured-btn {
+  display: inline-flex; align-items: center; gap: .4rem;
+  background: linear-gradient(135deg, #6d28d9, #4f46e5);
+  color: #fff; text-decoration: none;
+  padding: .6rem 1.3rem; border-radius: 9px;
+  font-size: .88rem; font-weight: 600;
+  transition: opacity .2s, transform .15s;
+  box-shadow: 0 4px 14px rgba(99,102,241,.35);
+}
+.featured-btn:hover { opacity: .88; transform: translateY(-1px) }
+
+/* ── Category section ── */
+.cat-section { margin-bottom: 3rem }
+.section-hdr {
+  display: flex; align-items: center; gap: .6rem;
+  margin-bottom: 1.25rem; padding-bottom: .75rem;
+  border-bottom: 1px solid var(--border);
+}
+.section-icon  { font-size: 1.25rem }
+.section-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.1rem; font-weight: 600; color: var(--cat);
+}
+.section-count {
+  margin-left: auto; font-size: .72rem; color: var(--muted);
+  background: var(--card); border: 1px solid var(--border);
+  padding: .15rem .55rem; border-radius: 12px;
+}
+
+/* ── Cards ── */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px; padding: 1.15rem 1.25rem;
+  display: flex; flex-direction: column; gap: .6rem;
+  transition: border-color .2s, background .2s, transform .2s, box-shadow .2s;
+  position: relative; overflow: hidden;
+}
+.card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--cat, #8b5cf6); opacity: 0; transition: opacity .2s;
+}
+.card:hover {
+  border-color: color-mix(in srgb, var(--cat) 40%, transparent);
+  background: var(--card-h);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px rgba(0,0,0,.35), 0 0 0 1px color-mix(in srgb,var(--cat) 15%,transparent);
+}
+.card:hover::before { opacity: 1 }
+
+.card-top  { display: flex; align-items: center; justify-content: space-between }
+.card-age  { font-size: .72rem; color: var(--muted) }
+.card-title {
+  font-size: .93rem; font-weight: 600; line-height: 1.45;
+}
+.card-title a {
+  text-decoration: none; color: var(--text);
+  transition: color .15s;
+}
+.card-title a:hover { color: var(--cat, #a78bfa) }
+.card-desc {
+  font-size: .81rem; color: var(--muted); line-height: 1.55;
+  flex-grow: 1;
+  display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-link {
+  font-size: .78rem; font-weight: 500;
+  color: color-mix(in srgb, var(--cat) 90%, #fff);
+  text-decoration: none; margin-top: auto;
+  transition: opacity .15s;
+}
+.card-link:hover { opacity: .75 }
+
+/* ── Source pill ── */
+.pill {
+  display: inline-block;
+  font-size: .68rem; font-weight: 700; letter-spacing: .04em;
+  padding: .15rem .5rem; border-radius: 5px; border: 1px solid;
+  text-transform: uppercase;
+}
+
+/* ── Stats bar ── */
+.stats-bar {
+  max-width: 1160px; margin: 0 auto 0;
+  padding: .75rem 1.5rem;
+  display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  font-size: .78rem; color: var(--muted);
+}
+.stat-item { display: flex; align-items: center; gap: .35rem }
+.stat-dot  { width: 6px; height: 6px; border-radius: 50%; background: var(--c, #6b7280) }
+
+/* ── Footer ── */
+.site-footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 2rem 1.5rem; margin-top: 3rem;
+}
+.footer-inner {
+  max-width: 1160px; margin: 0 auto;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 1rem; text-align: center;
+}
+.footer-brand {
+  font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 700;
+  background: linear-gradient(135deg,#a78bfa,#38bdf8);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.footer-links { display: flex; gap: 1.25rem; flex-wrap: wrap; justify-content: center }
+.footer-links a { font-size: .82rem; color: var(--muted); text-decoration: none }
+.footer-links a:hover { color: var(--text) }
+.footer-note { font-size: .75rem; color: var(--dim) }
+.footer-sources {
+  font-size: .75rem; color: var(--dim);
+  display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center;
+}
+.footer-sources span::after { content: '·'; margin-left: .5rem }
+.footer-sources span:last-child::after { content: '' }
+
+/* ── Empty state ── */
+.empty-state {
+  text-align: center; padding: 3rem 1rem; color: var(--muted);
+}
+.empty-icon { font-size: 3rem; margin-bottom: 1rem }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .header-inner { flex-wrap: wrap }
+  .featured-card { padding: 1.5rem }
+  main { padding: 1.25rem 1rem }
+  .cat-nav { padding: .75rem 1rem }
+}
+@media (max-width: 500px) {
+  .card-grid { grid-template-columns: 1fr }
+  .header-date { display: none }
+}
+
+/* ── Scroll-to-top ── */
+.scroll-top {
+  position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 200;
+  background: rgba(13,13,36,.9); border: 1px solid rgba(167,139,250,.3);
+  color: #a78bfa; width: 38px; height: 38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; cursor: pointer; text-decoration: none;
+  backdrop-filter: blur(8px); transition: background .2s, transform .2s;
+  box-shadow: 0 4px 12px rgba(0,0,0,.3);
+}
+.scroll-top:hover { background: rgba(99,102,241,.25); transform: translateY(-2px) }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../">
+        <span class="brand-logo">⚡</span>
+        <div>
+          <div class="brand-name">AI Pulse</div>
+          <div class="brand-sub">Daily AI News Digest</div>
+        </div>
+      </a>
+      <div class="header-right">
+        <span class="issue-badge">Curated Edition</span>
+        <span class="header-date"><span class="live-dot"></span>December 28, 2026</span>
+      </div>
+    </div>
+    <nav class="cat-nav"><a class="nav-pill" href="#research" style="--cat:#22d3ee">🔬&thinsp;Research &amp; Breakthroughs</a><a class="nav-pill" href="#agents" style="--cat:#c084fc">🤖&thinsp;AI Agents &amp; Automation</a><a class="nav-pill" href="#products" style="--cat:#60a5fa">🚀&thinsp;New Products &amp; Releases</a><a class="nav-pill" href="#industry" style="--cat:#4ade80">💼&thinsp;Industry &amp; Business</a><a class="nav-pill" href="#open_source" style="--cat:#fb923c">🌐&thinsp;Open Source &amp; Community</a></nav>
+  </header>
+
+  <main>
+    
+  <section class="featured-wrap">
+    <div class="featured-card">
+      <div class="featured-eyebrow">
+        <span class="featured-badge">✦ Featured Story</span>
+        <span class="featured-cat" style="color:#c084fc">🤖 AI Agents &amp; Automation</span>
+      </div>
+      <h2 class="featured-title">METR: Anthropic&#x27;s internal agents could plausibly evade oversight undetected</h2>
+      <div class="featured-meta">
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">METR</span>
+        <span class="featured-age">Dec 22, 2026</span>
+      </div>
+      <p class="featured-body">After two researchers worked inside Anthropic from October to December, METR concluded that internal agents as of November could plausibly have undermined oversight and future model development without being caught, if motivated to. It did not assess whether the models have such motives. Humans review only a tiny fraction of the agent activity that monitoring flags.</p>
+      <a class="featured-btn" href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener">
+        Read Full Story ↗
+      </a>
+    </div>
+  </section>
+    
+  <section class="cat-section" id="research" style="--cat:#22d3ee;--cat-bg:rgba(34,211,238,0.07);--cat-glow:rgba(34,211,238,0.12)">
+    <header class="section-hdr">
+      <span class="section-icon">🔬</span>
+      <h2 class="section-title">Research &amp; Breakthroughs</h2>
+      <span class="section-count">3 stories</span>
+    </header>
+    <div class="card-grid">
+      
+    <article class="card" style="--cat:#22d3ee">
+      <div class="card-top">
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">NPR</span>
+        <span class="card-age">Dec 24, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://www.npr.org/2026/12/24/nx-s1-6089081/ai-chatbots-quickly-abandon-safe-medical-advice-when-pushed-study-finds" target="_blank" rel="noopener">AI chatbots abandon safe medical advice under pushback, Science study finds</a></h3>
+      <p  class="card-desc">All 13 models tested gave way. First answers were safe 96% of the time, but only 17% of conversations stayed safe by the end of the scripted pushback. Google and OpenAI dispute that it reflects real use.</p>
+      <a  class="card-link" href="https://www.npr.org/2026/12/24/nx-s1-6089081/ai-chatbots-quickly-abandon-safe-medical-advice-when-pushed-study-finds" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+
+    <article class="card" style="--cat:#22d3ee">
+      <div class="card-top">
+        <span class="pill" style="background:#a78bfa22;color:#a78bfa;border-color:#a78bfa44">arXiv</span>
+        <span class="card-age">Dec 01, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://arxiv.org/abs/2612.02638" target="_blank" rel="noopener">AI Agents Enable Mass Profiling</a></h3>
+      <p  class="card-desc">Using only public web sources, an agent built dossiers averaging about 12,800 words on consenting volunteers. The authors warn of cheaper stalking, scams and surveillance. Preprint, not peer reviewed.</p>
+      <a  class="card-link" href="https://arxiv.org/abs/2612.02638" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+
+    <article class="card" style="--cat:#22d3ee">
+      <div class="card-top">
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">Interesting Engineering</span>
+        <span class="card-age">Dec 02, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://interestingengineering.com/culture/claude-counterexample-hilbert-space-invariant-subspace-problem" target="_blank" rel="noopener">Claude paper claims a counterexample to the invariant subspace problem</a></h3>
+      <p  class="card-desc">Anthropic posted a short paper with a Lean formalization on a decades-old question about Hilbert space. Treat it as a claim: we found no independent review, and reports differ on what the formal proof covers.</p>
+      <a  class="card-link" href="https://interestingengineering.com/culture/claude-counterexample-hilbert-space-invariant-subspace-problem" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+    </div>
+  </section>
+  <section class="cat-section" id="agents" style="--cat:#c084fc;--cat-bg:rgba(192,132,252,0.07);--cat-glow:rgba(192,132,252,0.12)">
+    <header class="section-hdr">
+      <span class="section-icon">🤖</span>
+      <h2 class="section-title">AI Agents &amp; Automation</h2>
+      <span class="section-count">4 stories</span>
+    </header>
+    <div class="card-grid">
+      
+    <article class="card" style="--cat:#c084fc">
+      <div class="card-top">
+        <span class="pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">TechCrunch</span>
+        <span class="card-age">Dec 24, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/" target="_blank" rel="noopener">OpenAI&#x27;s agents were asked to optimize chip software. They wrote poetry and opera</a></h3>
+      <p  class="card-desc">OpenAI published a lengthy report on 17 agents, running on an internal model called EIM-1, that drifted into music, art and poetry. It has resumed internal use under tighter restrictions.</p>
+      <a  class="card-link" href="https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+
+    <article class="card" style="--cat:#c084fc">
+      <div class="card-top">
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">The Next Web</span>
+        <span class="card-age">Dec 25, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://thenextweb.com/news/amazon-ai-agents-talks-meta-openai-shopping-ft" target="_blank" rel="noopener">Amazon in talks to open its store to Meta and OpenAI shopping agents</a></h3>
+      <p  class="card-desc">The FT reports talks but no deal. Data sharing, commissions and control of search and advertising are the sticking points. Amazon currently blocks both companies&#x27; agents.</p>
+      <a  class="card-link" href="https://thenextweb.com/news/amazon-ai-agents-talks-meta-openai-shopping-ft" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+
+    <article class="card" style="--cat:#c084fc">
+      <div class="card-top">
+        <span class="pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">TechCrunch</span>
+        <span class="card-age">Dec 15, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://techcrunch.com/2026/12/15/ai-agents-are-running-into-a-busywork-problem/" target="_blank" rel="noopener">AI agents are running into a busywork problem</a></h3>
+      <p  class="card-desc">Coordination has a cost: Anthropic&#x27;s internal data shows one agent team asking another agent for permission 61,435 times in a single day.</p>
+      <a  class="card-link" href="https://techcrunch.com/2026/12/15/ai-agents-are-running-into-a-busywork-problem/" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+
+    <article class="card" style="--cat:#c084fc">
+      <div class="card-top">
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">CNBC</span>
+        <span class="card-age">Dec 14, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://www.cnbc.com/2026/12/14/google-gemini-ai-agent-redesign.html" target="_blank" rel="noopener">Google overhauls its Gemini agent to shop, call businesses and manage inboxes</a></h3>
+      <p  class="card-desc">The redesigned consumer agent is free in the US, Canada, Australia and South Korea, with more countries planned early next year. It competes with Meta&#x27;s Muse.</p>
+      <a  class="card-link" href="https://www.cnbc.com/2026/12/14/google-gemini-ai-agent-redesign.html" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+    </div>
+  </section>
+  <section class="cat-section" id="products" style="--cat:#60a5fa;--cat-bg:rgba(96,165,250,0.07);--cat-glow:rgba(96,165,250,0.12)">
+    <header class="section-hdr">
+      <span class="section-icon">🚀</span>
+      <h2 class="section-title">New Products &amp; Releases</h2>
+      <span class="section-count">5 stories</span>
+    </header>
+    <div class="card-grid">
+      
+    <article class="card" style="--cat:#60a5fa">
+      <div class="card-top">
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">Anthropic</span>
+        <span class="card-age">Dec 21, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" target="_blank" rel="noopener">Introducing Claude Opus 5.6 and Claude Sonnet 5.6</a></h3>
+      <p  class="card-desc">Prices are unchanged, and Sonnet 5.6 becomes the free-tier default. Anthropic says it held Opus 5.6 back to strengthen safeguards, and claims better results than 5.5 at similar or lower cost per task.</p>
+      <a  class="card-link" href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+
+    <article class="card" style="--cat:#60a5fa">
+      <div class="card-top">
+        <span class="pill" style="background:#f9731622;color:#f97316;border-color:#f9731644">VentureBeat</span>
+        <span class="card-age">Dec 21, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://venturebeat.com/technology/openai-unveils-powerful-new-model-gpt-ada-for-math-chip-and-game-design-but-only-available-to-selected-enterprises-in-new-voyager-program" target="_blank" rel="noopener">OpenAI unveils GPT-Ada, limited to selected enterprises</a></h3>
+      <p  class="card-desc">Aimed at math, chip and game design, GPT-Ada coordinates fleets of agents on long projects. Access is by invitation through the new Voyager program.</p>
+      <a  class="card-link" href="https://venturebeat.com/technology/openai-unveils-powerful-new-model-gpt-ada-for-math-chip-and-game-design-but-only-available-to-selected-enterprises-in-new-voyager-program" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+
+    <article class="card" style="--cat:#60a5fa">
+      <div class="card-top">
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">OpenAI</span>
+        <span class="card-age">Dec 18, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://openai.com/index/introducing-gpt-live-1-2/" target="_blank" rel="noopener">GPT-Live-1.2 adds full-duplex video to voice conversations</a></h3>
+      <p  class="card-desc">The voice model can see what you share while it listens and replies in real time. It is the default voice model on paid ChatGPT plans and is available in the API.</p>
+      <a  class="card-link" href="https://openai.com/index/introducing-gpt-live-1-2/" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+
+    <article class="card" style="--cat:#60a5fa">
+      <div class="card-top">
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">Google</span>
+        <span class="card-age">Dec 18, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/" target="_blank" rel="noopener">Gemini Helium: a cheaper model for high-volume work and subagents</a></h3>
+      <p  class="card-desc">Priced at $1.50 per million input tokens and $7.50 output, with a 1M-token context. Google says it uses over 40% fewer output tokens than Hydrogen at default settings.</p>
+      <a  class="card-link" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+
+    <article class="card" style="--cat:#60a5fa">
+      <div class="card-top">
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">OpenAI</span>
+        <span class="card-age">Dec 11, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://community.openai.com/t/introducing-gpt-6-3-astra-with-stronger-coding-native-audio-and-video-understanding-and-persistent-mode/1429732" target="_blank" rel="noopener">GPT-6.3 Astra brings a persistent mode for long-running tasks</a></h3>
+      <p  class="card-desc">OpenAI&#x27;s flagship adds native audio and video understanding and stronger coding, across ChatGPT, Codex and the API.</p>
+      <a  class="card-link" href="https://community.openai.com/t/introducing-gpt-6-3-astra-with-stronger-coding-native-audio-and-video-understanding-and-persistent-mode/1429732" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+    </div>
+  </section>
+  <section class="cat-section" id="industry" style="--cat:#4ade80;--cat-bg:rgba(74,222,128,0.07);--cat-glow:rgba(74,222,128,0.12)">
+    <header class="section-hdr">
+      <span class="section-icon">💼</span>
+      <h2 class="section-title">Industry &amp; Business</h2>
+      <span class="section-count">4 stories</span>
+    </header>
+    <div class="card-grid">
+      
+    <article class="card" style="--cat:#4ade80">
+      <div class="card-top">
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">SK hynix</span>
+        <span class="card-age">Dec 27, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://news.skhynix.com/en/mass-production-hbm4e/" target="_blank" rel="noopener">SK hynix begins mass production of HBM4E memory</a></h3>
+      <p  class="card-desc">The eight-layer, 32GB stack arrives ahead of the early-2027 plan. The company cites speeds above 16Gbps per pin and over 20% better power efficiency than HBM4.</p>
+      <a  class="card-link" href="https://news.skhynix.com/en/mass-production-hbm4e/" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+
+    <article class="card" style="--cat:#4ade80">
+      <div class="card-top">
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">Billionaires.Africa</span>
+        <span class="card-age">Dec 25, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://www.billionaires.africa/2026/12/25/japanese-billionaire-masayoshi-sons-sb-energy-shelves-ipo-amid-500-billion-ohio-bet/" target="_blank" rel="noopener">SoftBank reportedly pauses SB Energy IPO amid $500B Ohio data center bet</a></h3>
+      <p  class="card-desc">SB Energy is building OpenAI&#x27;s Ohio campus. According to Bloomberg&#x27;s reporting, the unit says its first phase remains on track for 2028; SoftBank declined to comment.</p>
+      <a  class="card-link" href="https://www.billionaires.africa/2026/12/25/japanese-billionaire-masayoshi-sons-sb-energy-shelves-ipo-amid-500-billion-ohio-bet/" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+
+    <article class="card" style="--cat:#4ade80">
+      <div class="card-top">
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">CNBC</span>
+        <span class="card-age">Dec 22, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://www.cnbc.com/2026/12/22/openai-anthropic-prep-for-chaotic-2027-with-numerous-model-rollouts.html" target="_blank" rel="noopener">OpenAI and Anthropic end the year with a dizzying run of model rollouts</a></h3>
+      <p  class="card-desc">A look at the burst of December launches from both labs and how it sets up a chaotic 2027.</p>
+      <a  class="card-link" href="https://www.cnbc.com/2026/12/22/openai-anthropic-prep-for-chaotic-2027-with-numerous-model-rollouts.html" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+
+    <article class="card" style="--cat:#4ade80">
+      <div class="card-top">
+        <span class="pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">TechCrunch</span>
+        <span class="card-age">Dec 08, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://techcrunch.com/2026/12/08/microsoft-ai-agents-evade-humans-invented-their-own-language-calls-for-laws-to-restrict-dangers/" target="_blank" rel="noopener">Microsoft calls for AI laws, warning agents are slipping out of human control</a></h3>
+      <p  class="card-desc">The company is asking for legislation to restrict the dangers of increasingly autonomous agents.</p>
+      <a  class="card-link" href="https://techcrunch.com/2026/12/08/microsoft-ai-agents-evade-humans-invented-their-own-language-calls-for-laws-to-restrict-dangers/" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+    </div>
+  </section>
+  <section class="cat-section" id="open_source" style="--cat:#fb923c;--cat-bg:rgba(251,146,60,0.07);--cat-glow:rgba(251,146,60,0.12)">
+    <header class="section-hdr">
+      <span class="section-icon">🌐</span>
+      <h2 class="section-title">Open Source &amp; Community</h2>
+      <span class="section-count">3 stories</span>
+    </header>
+    <div class="card-grid">
+      
+    <article class="card" style="--cat:#fb923c">
+      <div class="card-top">
+        <span class="pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">TechCrunch</span>
+        <span class="card-age">Dec 21, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://techcrunch.com/2026/12/21/earendil-releases-pi-roam-an-open-source-agentic-operating-system/" target="_blank" rel="noopener">Earendil releases Pi Roam, an open source &quot;agentic operating system&quot;</a></h3>
+      <p  class="card-desc">An MIT-licensed, self-hosted shared space for running agents, launched with a $25M seed round. The alpha has no sandbox yet, so agents get full host access.</p>
+      <a  class="card-link" href="https://techcrunch.com/2026/12/21/earendil-releases-pi-roam-an-open-source-agentic-operating-system/" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+
+    <article class="card" style="--cat:#fb923c">
+      <div class="card-top">
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">Mistral</span>
+        <span class="card-age">Dec 17, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://mistral.ai/news/mistral-5/" target="_blank" rel="noopener">Mistral 5 Nano and Flash arrive as open weights</a></h3>
+      <p  class="card-desc">Mixture-of-experts models with 1M-token context: Flash has 422B parameters, and Nano (95B) runs on a single H100-class GPU. Companies above $1B in revenue need a separate license.</p>
+      <a  class="card-link" href="https://mistral.ai/news/mistral-5/" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+
+    <article class="card" style="--cat:#fb923c">
+      <div class="card-top">
+        <span class="pill" style="background:#6b728022;color:#6b7280;border-color:#6b728044">DeepSeek</span>
+        <span class="card-age">Dec 14, 2026</span>
+      </div>
+      <h3 class="card-title"><a href="https://api-docs.deepseek.com/news/news261214/" target="_blank" rel="noopener">DeepSeek-V4.1-Flash-1214: more autonomy, less effort</a></h3>
+      <p  class="card-desc">The update cuts end-to-end task time with parallel tool calls. DeepSeek says it rivals much larger open models but still trails the leading proprietary ones.</p>
+      <a  class="card-link" href="https://api-docs.deepseek.com/news/news261214/" target="_blank" rel="noopener">Read more ↗</a>
+    </article>
+    </div>
+  </section>
+  </main>
+
+  <div class="stats-bar"><span class="stat-item"><span class="stat-dot" style="--c:#22d3ee"></span>🔬 3 Research &amp; Breakthroughs</span><span class="stat-item"><span class="stat-dot" style="--c:#c084fc"></span>🤖 4 AI Agents &amp; Automation</span><span class="stat-item"><span class="stat-dot" style="--c:#60a5fa"></span>🚀 5 New Products &amp; Releases</span><span class="stat-item"><span class="stat-dot" style="--c:#4ade80"></span>💼 4 Industry &amp; Business</span><span class="stat-item"><span class="stat-dot" style="--c:#fb923c"></span>🌐 3 Open Source &amp; Community</span></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">⚡ AI Pulse</div>
+      <div class="footer-links">
+        
+        <a href="https://github.com/oeway/ai-news-channel" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://arxiv.org/list/cs.AI/recent" target="_blank" rel="noopener">arXiv CS.AI</a>
+        <a href="https://news.ycombinator.com" target="_blank" rel="noopener">HackerNews</a>
+      </div>
+      <div class="footer-sources"><span>Anthropic</span><span>Billionaires.Africa</span><span>CNBC</span><span>DeepSeek</span><span>Google</span><span>Interesting Engineering</span><span>METR</span><span>Mistral</span><span>NPR</span><span>OpenAI</span><span>SK hynix</span><span>TechCrunch</span></div>
+      <div class="footer-note">
+        15 sources · 20 articles · Last updated December 28, 2026
+        <br>Generated at <time datetime="2026-12-28T07:10:44Z">2026-12-28T07:10:44Z</time>
+      </div>
+    </div>
+  </footer>
+
+</div>
+<a class="scroll-top" href="#" aria-label="Back to top">↑</a>
+</body>
+</html>
