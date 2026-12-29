@@ -42,7 +42,7 @@ RSS_FEEDS = [
      "source": "VentureBeat",  "color": "#f97316"},
     {"url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
      "source": "The Verge",    "color": "#e11d48"},
-    {"url": "https://www.wired.com/feed/category/artificial-intelligence/latest/rss",
+    {"url": "https://www.wired.com/feed/tag/ai/latest/rss",
      "source": "Wired",        "color": "#818cf8"},
     {"url": "https://spectrum.ieee.org/feeds/topic/artificial-intelligence.rss",
      "source": "IEEE Spectrum", "color": "#0ea5e9"},
@@ -128,6 +128,8 @@ CATEGORIES: Dict[str, Dict] = {
 DEFAULT_CATEGORY    = "industry"
 MAX_PER_CATEGORY    = 6
 MAX_FEATURED_AGE_H  = 72   # featured article must be < 3 days old
+HN_MIN_POINTS       = 10   # skip Hacker News submissions nobody has upvoted
+HN_MAX_AGE_H        = 96   # give stories a few days to collect points
 MIN_ARTICLES        = 5    # live fetch aborts (leaving published page untouched) below this
 
 # ─── HTTP ────────────────────────────────────────────────────────────────────
@@ -220,8 +222,11 @@ def fetch_hn() -> List[Dict]:
     print("  HN   Algolia search…", flush=True)
     seen: set = set()
     articles: List[Dict] = []
+    since   = int(time.time()) - HN_MAX_AGE_H * 3600
+    filters = f"points>={HN_MIN_POINTS},created_at_i>{since}"
     for q in HN_TAGS[:4]:
-        url  = f"{HN_API}?{urllib.parse.urlencode({'query': q, 'tags': 'story', 'hitsPerPage': 15})}"
+        url  = f"{HN_API}?{urllib.parse.urlencode({'query': q, 'tags': 'story', 'hitsPerPage': 15,
+                                               'numericFilters': filters})}"
         raw  = fetch(url)
         if not raw: continue
         try:
@@ -274,13 +279,28 @@ def fetch_arxiv() -> List[Dict]:
         print(f"  [!] Arxiv parse: {ex}", file=sys.stderr)
         return []
 
+# ─── Relevance ───────────────────────────────────────────────────────────────
+
+# Some feeds (e.g. MIT Tech Review) cover all of science and tech, so live
+# articles must actually mention AI. arXiv is already filtered by category.
+AI_TERMS = re.compile(
+    r"\b(?:A\.?I\.?|AGI|LLMs?|VLMs?|GPT(?:-?[\w.]+)?|MCP)\b"
+    r"|(?i:\b(?:artificial intelligence|machine learning|deep learning|neural net\w*|"
+    r"neuromorphic|language models?|generative|chatbots?|agentic|openai|anthropic|"
+    r"chatgpt|claude|gemini|deepmind|copilot|mistral|deepseek|qwen|llama|"
+    r"hugging ?face|superintelligence)\b)")
+
+def is_relevant(a: Dict) -> bool:
+    return (a.get("source") == "arXiv"
+            or bool(AI_TERMS.search(f"{a.get('title','')} {a.get('desc','')}")))
+
 # ─── Classify ────────────────────────────────────────────────────────────────
 
 def classify(a: Dict) -> str:
     if a.get("category"):
         return a["category"]
     text   = (a.get("title","") + " " + a.get("desc","")).lower()
-    scores = {cat: sum(1 for kw in cfg["keywords"] if kw in text)
+    scores = {cat: sum(1 for kw in cfg["keywords"] if re.search(r"\b" + re.escape(kw), text))
               for cat, cfg in CATEGORIES.items()}
     best   = max(scores, key=lambda k: scores[k])
     return best if scores[best] > 0 else DEFAULT_CATEGORY
@@ -328,6 +348,7 @@ def load_curated(path: Path) -> List[Dict]:
             "source_color": a.get("source_color", ""),
             "date":         to_dt(a.get("date")),
             "category":     a.get("category"),
+            "featured":     bool(a.get("featured")),
         })
     return articles
 
@@ -357,6 +378,11 @@ SOURCE_COLORS: Dict[str, str] = {
     "HackerNews":     "#f97316",
 }
 
+def clip(text: str, limit: int) -> str:
+    """Shorten at a word boundary, adding an ellipsis only when text is cut."""
+    if len(text) <= limit: return text
+    return text[:limit].rsplit(" ", 1)[0].rstrip(" ,.;:—-") + "…"
+
 def source_pill(source: str, color: str = "") -> str:
     c = color or SOURCE_COLORS.get(source, "#6b7280")
     return (f'<span class="pill" style="background:{c}22;color:{c};'
@@ -365,7 +391,7 @@ def source_pill(source: str, color: str = "") -> str:
 def card_html(a: Dict, cat_color: str) -> str:
     title   = h(a.get("title","Untitled"))
     url     = h(a.get("url","#"))
-    desc    = h(a.get("desc","")[:240])
+    desc    = h(clip(a.get("desc",""), 240))
     src     = a.get("source","")
     src_c   = a.get("source_color","") or SOURCE_COLORS.get(src,"#6b7280")
     age     = age_str(a.get("date"))
@@ -393,7 +419,7 @@ def section_html(cat: str, articles: List[Dict]) -> str:
     <header class="section-hdr">
       <span class="section-icon">{cfg["icon"]}</span>
       <h2 class="section-title">{h(cfg["label"])}</h2>
-      <span class="section-count">{count} stories</span>
+      <span class="section-count">{count} {"story" if count == 1 else "stories"}</span>
     </header>
     <div class="card-grid">
       {cards}
@@ -403,7 +429,7 @@ def section_html(cat: str, articles: List[Dict]) -> str:
 def featured_html(a: Dict) -> str:
     title = h(a.get("title","Untitled"))
     url   = h(a.get("url","#"))
-    desc  = h(a.get("desc","")[:500])
+    desc  = h(clip(a.get("desc",""), 500))
     src   = a.get("source","")
     src_c = a.get("source_color","") or SOURCE_COLORS.get(src,"#6b7280")
     age   = age_str(a.get("date"))
@@ -453,8 +479,8 @@ PAGE_CSS = r"""
   --border:    rgba(255,255,255,0.06);
   --border-h:  rgba(255,255,255,0.12);
   --text:      #e8eaf6;
-  --muted:     #64748b;
-  --dim:       #334155;
+  --muted:     #94a3b8;
+  --dim:       #7c8aa0;
   font-size: 15px;
 }
 
@@ -643,7 +669,7 @@ main { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem }
 .card-desc {
   font-size: .81rem; color: var(--muted); line-height: 1.55;
   flex-grow: 1;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical;
   overflow: hidden;
 }
 .card-link {
@@ -729,6 +755,11 @@ main { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem }
   box-shadow: 0 4px 12px rgba(0,0,0,.3);
 }
 .scroll-top:hover { background: rgba(99,102,241,.25); transform: translateY(-2px) }
+
+/* four cards read better as 2×2 than as 3 + 1 */
+@media (min-width: 720px) {
+  .card-grid:has(> .card:nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr) }
+}
 """
 
 def full_page(featured: Optional[Dict],
@@ -863,6 +894,8 @@ def main() -> None:
         all_articles.extend(fetch_hn())
         all_articles.extend(fetch_arxiv())
         print(f"  Total raw: {len(all_articles)}", flush=True)
+        all_articles = [a for a in all_articles if is_relevant(a)]
+        print(f"  AI-related: {len(all_articles)}", flush=True)
         if len(all_articles) < MIN_ARTICLES:
             print(f"\n❌ Only {len(all_articles)} articles fetched (need {MIN_ARTICLES}+). "
                   "Leaving published page untouched.", file=sys.stderr)
@@ -879,22 +912,21 @@ def main() -> None:
     print("\n[3/4] Scoring & sorting…", flush=True)
     articles.sort(key=score, reverse=True)
 
+    # ── Featured (an explicit curated pick wins, else the best recent article) ──
+    now = datetime.now(timezone.utc)
+    featured: Optional[Dict] = next((a for a in articles if a.get("featured")), None)
+    if featured is None:
+        featured = next(
+            (a for a in articles if a.get("date")
+             and (now - a["date"]).total_seconds() / 3600 < MAX_FEATURED_AGE_H),
+            articles[0] if articles else None)
+
     sections: Dict[str, List[Dict]] = {cat: [] for cat in CATEGORIES}
     for a in articles:
+        if a is featured: continue             # don't repeat the lead story in the grid
         cat = a.get("category", DEFAULT_CATEGORY)
         if cat in sections and len(sections[cat]) < MAX_PER_CATEGORY:
             sections[cat].append(a)
-
-    # ── Featured ──
-    featured: Optional[Dict] = None
-    now = datetime.now(timezone.utc)
-    for a in articles:
-        dt = a.get("date")
-        if dt and (now - dt).total_seconds() / 3600 < MAX_FEATURED_AGE_H:
-            featured = a
-            break
-    if featured is None and articles:
-        featured = articles[0]
 
     total = sum(len(v) for v in sections.values())
     print(f"  Sections: {', '.join(f'{k}:{len(v)}' for k,v in sections.items() if v)}", flush=True)

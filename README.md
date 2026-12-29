@@ -21,7 +21,7 @@ A fully automated, daily newsletter that scrapes and curates the most important 
 ## How it works
 
 1. **Daily at 07:00 UTC** — `.github/workflows/update-newsletter.yml` runs `scripts/fetch_news.py` on GitHub's runners
-2. The script fetches RSS feeds + arXiv + HackerNews, deduplicates, classifies, and scores articles (aborting without publishing if fewer than 5 articles come back, so a source outage never blanks the page)
+2. The script fetches RSS feeds + arXiv + HackerNews, drops off-topic stories and low-traction HackerNews posts, deduplicates, classifies, and scores articles (aborting without publishing if fewer than 5 articles come back, so a source outage never blanks the page)
 3. It renders a complete `docs/index.html` with the day's top stories and commits it straight to `main`
 4. `.github/workflows/deploy-pages.yml` republishes `docs/` to the `gh-pages` branch whenever it changes, and GitHub Pages serves it immediately
 
@@ -51,7 +51,7 @@ If live fetching isn't available (e.g. a sandboxed environment that blocks the R
 python scripts/fetch_news.py --from-json articles.json
 ```
 
-Each entry needs `title`, `url`, `source`; `desc`, `source_color`, `date` (ISO 8601), and `category` (one of `research`, `agents`, `products`, `industry`, `open_source`) are optional.
+Each entry needs `title`, `url`, `source`; `desc`, `source_color`, `date` (ISO 8601), and `category` (one of `research`, `agents`, `products`, `industry`, `open_source`) are optional. Set `"featured": true` on one entry to make it the lead story.
 
 ## License
 
