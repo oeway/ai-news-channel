@@ -48,7 +48,7 @@ RSS_FEEDS = [
      "source": "IEEE Spectrum", "color": "#0ea5e9"},
     {"url": "https://www.technologyreview.com/feed/",
      "source": "MIT Tech Review", "color": "#a78bfa",
-     "filter_ai": True}  # site-wide feed, not AI-only,
+     "filter_ai": True},  # site-wide feed, not AI-only
 ]
 
 HN_API  = "https://hn.algolia.com/api/v1/search_by_date"
@@ -175,6 +175,11 @@ AI_RE = re.compile(
     r"llms?|language models?|chatbots?|chatgpt|gpt|openai|anthropic|claude|gemini|"
     r"deepmind|deepseek|qwen|mistral|llama|copilot|agentic|agents?|robot\w*)\b", re.I)
 
+# Advertorials that feeds mix in with their reporting.
+SPONSORED = re.compile(
+    r"\b(brought to you by|sponsored (by|content|post|article)|paid (post|content)|"
+    r"in partnership with|presented by)\b", re.I)
+
 def is_ai_related(text: str) -> bool:
     return bool(AI_RE.search(text))
 
@@ -199,17 +204,8 @@ def to_dt(v: Any) -> Optional[datetime]:
     return None
 
 def age_str(dt: Optional[datetime]) -> str:
-    if dt is None:
-        return "Recently"
-    if (dt.hour, dt.minute, dt.second) == (0, 0, 0):   # date only, no real time known
-        return dt.strftime("%b %d, %Y")
-    delta = datetime.now(timezone.utc) - dt
-    if delta.days == 0:
-        h_val = delta.seconds // 3600
-        return f"{delta.seconds // 60}m ago" if h_val == 0 else f"{h_val}h ago"
-    if delta.days == 1: return "Yesterday"
-    if delta.days < 7:  return f"{delta.days}d ago"
-    return dt.strftime("%b %d, %Y")
+    # The page is static, so "21m ago" would be wrong minutes later: show the date.
+    return dt.strftime("%b %d, %Y") if dt else "Recently"
 
 def long_date(dt: Optional[datetime]) -> str:
     if dt is None: return ""
@@ -243,6 +239,7 @@ def fetch_rss(cfg: Dict) -> List[Dict]:
             url   = getattr(e, "link",  "").strip()
             if not title or not url: continue
             if cfg.get("filter_ai") and not is_ai_related(title): continue
+            if SPONSORED.search(f"{title} {desc[:300]}"): continue
             articles.append({"title": title, "url": url, "desc": desc,
                               "source": cfg["source"], "source_color": cfg["color"],
                               "date": dt, "category": None})
@@ -513,8 +510,8 @@ PAGE_CSS = r"""
   --border:    rgba(255,255,255,0.06);
   --border-h:  rgba(255,255,255,0.12);
   --text:      #e8eaf6;
-  --muted:     #64748b;
-  --dim:       #334155;
+  --muted:     #94a3b8;
+  --dim:       #7c8aa0;
   font-size: 15px;
 }
 
@@ -789,6 +786,11 @@ main { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem }
   box-shadow: 0 4px 12px rgba(0,0,0,.3);
 }
 .scroll-top:hover { background: rgba(99,102,241,.25); transform: translateY(-2px) }
+
+/* four cards read better as 2x2 than as 3 + 1 */
+@media (min-width: 769px) {
+  .card-grid:has(> .card:nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr) }
+}
 """
 
 def full_page(featured: Optional[Dict],
