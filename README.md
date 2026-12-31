@@ -16,7 +16,8 @@ A fully automated, daily newsletter that scrapes and curates the most important 
 
 - TechCrunch AI · VentureBeat AI · The Verge · Wired · IEEE Spectrum · MIT Tech Review
 - arXiv (cs.AI, cs.LG, cs.CL, cs.NE)
-- HackerNews via Algolia API
+- OpenAI · Google DeepMind · Hugging Face blogs
+- HackerNews via Algolia API (stories with 20+ points from the last 3 days)
 
 ## How it works
 

@@ -42,16 +42,31 @@ RSS_FEEDS = [
      "source": "VentureBeat",  "color": "#f97316"},
     {"url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
      "source": "The Verge",    "color": "#e11d48"},
-    {"url": "https://www.wired.com/feed/category/artificial-intelligence/latest/rss",
+    {"url": "https://www.wired.com/feed/tag/ai/latest/rss",
      "source": "Wired",        "color": "#818cf8"},
     {"url": "https://spectrum.ieee.org/feeds/topic/artificial-intelligence.rss",
      "source": "IEEE Spectrum", "color": "#0ea5e9"},
     {"url": "https://www.technologyreview.com/feed/",
-     "source": "MIT Tech Review", "color": "#a78bfa"},
+     "source": "MIT Tech Review", "color": "#a78bfa", "ai_only": True},
+    {"url": "https://openai.com/news/rss.xml",
+     "source": "OpenAI",       "color": "#10b981"},
+    {"url": "https://deepmind.google/blog/rss.xml",
+     "source": "Google DeepMind", "color": "#4285f4"},
+    {"url": "https://huggingface.co/blog/feed.xml",
+     "source": "Hugging Face", "color": "#facc15"},
 ]
+
+# "ai_only" feeds cover all of tech, so their items must mention AI to be kept.
+AI_RE = re.compile(r"\b(AI|A\.I\.|AGI|LLMs?|GPT\S*|artificial intelligence|machine learning|"
+                   r"neural net\w*|language models?|chatbots?|OpenAI|Anthropic|DeepMind|Claude|Gemini)\b",
+                   re.IGNORECASE)
+SPONSORED_RE = re.compile(r"brought to you by|sponsored (by|content|post)|paid (post|partnership)",
+                          re.IGNORECASE)
 
 HN_API  = "https://hn.algolia.com/api/v1/search_by_date"
 HN_TAGS = ["artificial intelligence", "AI agent", "large language model", "machine learning", "LLM"]
+HN_MIN_POINTS = 20   # skip submissions nobody has upvoted
+HN_MAX_AGE_H  = 72   # gives good stories time to collect votes
 
 ARXIV_API   = "https://export.arxiv.org/api/query"
 ARXIV_QUERY = "cat:cs.AI+OR+cat:cs.LG+OR+cat:cs.CL+OR+cat:cs.NE"
@@ -206,6 +221,8 @@ def fetch_rss(cfg: Dict) -> List[Dict]:
             title = getattr(e, "title", "").strip()
             url   = getattr(e, "link",  "").strip()
             if not title or not url: continue
+            if SPONSORED_RE.search(desc): continue
+            if cfg.get("ai_only") and not AI_RE.search(f"{title} {desc}"): continue
             articles.append({"title": title, "url": url, "desc": desc,
                               "source": cfg["source"], "source_color": cfg["color"],
                               "date": dt, "category": None})
@@ -220,8 +237,10 @@ def fetch_hn() -> List[Dict]:
     print("  HN   Algolia search…", flush=True)
     seen: set = set()
     articles: List[Dict] = []
-    for q in HN_TAGS[:4]:
-        url  = f"{HN_API}?{urllib.parse.urlencode({'query': q, 'tags': 'story', 'hitsPerPage': 15})}"
+    since = int(time.time()) - HN_MAX_AGE_H * 3600
+    filters = f"points>={HN_MIN_POINTS},created_at_i>{since}"
+    for q in HN_TAGS:
+        url  = f"{HN_API}?{urllib.parse.urlencode({'query': q, 'tags': 'story', 'hitsPerPage': 30, 'numericFilters': filters})}"
         raw  = fetch(url)
         if not raw: continue
         try:
@@ -238,7 +257,7 @@ def fetch_hn() -> List[Dict]:
                 dt    = to_dt(hit.get("created_at_i"))
                 articles.append({"title": title, "url": story_url, "desc": desc,
                                   "source": "HackerNews", "source_color": "#f97316",
-                                  "date": dt, "category": None})
+                                  "date": dt, "category": None, "points": pts})
         except Exception as ex:
             print(f"  [!] HN parse: {ex}", file=sys.stderr)
         time.sleep(0.3)
@@ -295,8 +314,10 @@ def score(a: Dict) -> float:
         s  += max(0, 10 - age * 0.08)          # decay over ~5 days
     source_bonus = {"arXiv": 2.5, "IEEE Spectrum": 2.0, "MIT Tech Review": 1.8,
                     "TechCrunch": 1.5, "VentureBeat": 1.3, "Wired": 1.3,
-                    "The Verge": 1.2, "HackerNews": 0.8}
+                    "The Verge": 1.2, "HackerNews": 0.8,
+                    "OpenAI": 2.0, "Google DeepMind": 2.0, "Hugging Face": 1.5}
     s += source_bonus.get(a.get("source",""), 1.0)
+    s += min((a.get("points") or 0) / 100, 3)  # community interest, capped
     tl = len(a.get("title",""))
     if 40 < tl < 130: s += 0.4
     return s
@@ -355,6 +376,9 @@ SOURCE_COLORS: Dict[str, str] = {
     "MIT Tech Review":"#a78bfa",
     "arXiv":          "#a78bfa",
     "HackerNews":     "#f97316",
+    "OpenAI":         "#10b981",
+    "Google DeepMind":"#4285f4",
+    "Hugging Face":   "#facc15",
 }
 
 def source_pill(source: str, color: str = "") -> str:
@@ -879,12 +903,6 @@ def main() -> None:
     print("\n[3/4] Scoring & sorting…", flush=True)
     articles.sort(key=score, reverse=True)
 
-    sections: Dict[str, List[Dict]] = {cat: [] for cat in CATEGORIES}
-    for a in articles:
-        cat = a.get("category", DEFAULT_CATEGORY)
-        if cat in sections and len(sections[cat]) < MAX_PER_CATEGORY:
-            sections[cat].append(a)
-
     # ── Featured ──
     featured: Optional[Dict] = None
     now = datetime.now(timezone.utc)
@@ -895,6 +913,14 @@ def main() -> None:
             break
     if featured is None and articles:
         featured = articles[0]
+
+    sections: Dict[str, List[Dict]] = {cat: [] for cat in CATEGORIES}
+    for a in articles:
+        if a is featured:
+            continue  # already shown at the top
+        cat = a.get("category", DEFAULT_CATEGORY)
+        if cat in sections and len(sections[cat]) < MAX_PER_CATEGORY:
+            sections[cat].append(a)
 
     total = sum(len(v) for v in sections.values())
     print(f"  Sections: {', '.join(f'{k}:{len(v)}' for k,v in sections.items() if v)}", flush=True)
