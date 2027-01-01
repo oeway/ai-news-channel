@@ -1,6 +1,6 @@
 # ⚡ AI Pulse — Daily AI News Digest
 
-A fully automated, daily newsletter that scrapes and curates the most important AI developments from 8+ trusted sources, rendered as a beautiful static site served via GitHub Pages.
+A fully automated, daily newsletter that scrapes and curates the most important AI developments from 10+ sources, rendered as a beautiful static site served via GitHub Pages.
 
 ## What it covers
 
@@ -16,7 +16,8 @@ A fully automated, daily newsletter that scrapes and curates the most important 
 
 - TechCrunch AI · VentureBeat AI · The Verge · Wired · IEEE Spectrum · MIT Tech Review
 - arXiv (cs.AI, cs.LG, cs.CL, cs.NE)
-- HackerNews via Algolia API
+- OpenAI · Google DeepMind · Hugging Face blogs
+- HackerNews via Algolia API (stories with 20+ points)
 
 ## How it works
 
@@ -52,6 +53,12 @@ python scripts/fetch_news.py --from-json articles.json
 ```
 
 Each entry needs `title`, `url`, `source`; `desc`, `source_color`, `date` (ISO 8601), and `category` (one of `research`, `agents`, `products`, `industry`, `open_source`) are optional.
+
+Curated lists keep the order you give them, and the first entry becomes the featured story. To publish one as a standalone edition without touching the front page or issue counter (the front page footer links to the newest edition):
+
+```bash
+python scripts/fetch_news.py --from-json articles.json --label "Curated Edition" --output docs/editions/2026-12-28.html
+```
 
 ## License
 

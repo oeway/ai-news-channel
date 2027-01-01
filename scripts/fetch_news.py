@@ -14,7 +14,7 @@ import hashlib
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from html import escape as h
+from html import escape as h, unescape
 from typing import List, Dict, Any, Optional
 import urllib.parse
 import urllib.request
@@ -42,16 +42,26 @@ RSS_FEEDS = [
      "source": "VentureBeat",  "color": "#f97316"},
     {"url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
      "source": "The Verge",    "color": "#e11d48"},
-    {"url": "https://www.wired.com/feed/category/artificial-intelligence/latest/rss",
+    {"url": "https://www.wired.com/feed/tag/ai/latest/rss",
      "source": "Wired",        "color": "#818cf8"},
     {"url": "https://spectrum.ieee.org/feeds/topic/artificial-intelligence.rss",
      "source": "IEEE Spectrum", "color": "#0ea5e9"},
     {"url": "https://www.technologyreview.com/feed/",
-     "source": "MIT Tech Review", "color": "#a78bfa"},
+     "source": "MIT Tech Review", "color": "#a78bfa",
+     "filter_ai": True},  # site-wide feed, not AI-only
+    {"url": "https://openai.com/news/rss.xml",
+     "source": "OpenAI",       "color": "#10b981"},
+    {"url": "https://deepmind.google/blog/rss.xml",
+     "source": "Google DeepMind", "color": "#4285f4"},
+    {"url": "https://huggingface.co/blog/feed.xml",
+     "source": "Hugging Face", "color": "#facc15"},
 ]
 
 HN_API  = "https://hn.algolia.com/api/v1/search_by_date"
 HN_TAGS = ["artificial intelligence", "AI agent", "large language model", "machine learning", "LLM"]
+
+HN_MIN_POINTS = 20    # below this a story has had no meaningful vetting
+HN_MAX_AGE_D  = 4
 
 ARXIV_API   = "https://export.arxiv.org/api/query"
 ARXIV_QUERY = "cat:cs.AI+OR+cat:cs.LG+OR+cat:cs.CL+OR+cat:cs.NE"
@@ -127,6 +137,8 @@ CATEGORIES: Dict[str, Dict] = {
 
 DEFAULT_CATEGORY    = "industry"
 MAX_PER_CATEGORY    = 6
+MAX_PER_SOURCE      = 3    # per category, so one feed cannot fill a section
+MAX_AGE_D           = 10   # slow feeds still list weeks-old posts
 MAX_FEATURED_AGE_H  = 72   # featured article must be < 3 days old
 MIN_ARTICLES        = 5    # live fetch aborts (leaving published page untouched) below this
 
@@ -134,14 +146,48 @@ MIN_ARTICLES        = 5    # live fetch aborts (leaving published page untouched
 
 UA = "AI-Pulse-Newsletter/2.0 (+https://github.com/oeway/ai-news-channel)"
 
-def fetch(url: str, timeout: int = 20) -> Optional[str]:
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.read().decode("utf-8", errors="replace")
-    except Exception as e:
-        print(f"  [!] fetch {url[:70]}: {e}", file=sys.stderr)
-        return None
+def fetch(url: str, timeout: int = 45, attempts: int = 3) -> Optional[str]:
+    """GET a URL, retrying timeouts, rate limits and server errors."""
+    for attempt in range(1, attempts + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read().decode("utf-8", errors="replace")
+        except Exception as e:
+            print(f"  [!] fetch {url[:70]} (try {attempt}/{attempts}): {e}", file=sys.stderr)
+            permanent = (isinstance(e, urllib.error.HTTPError)
+                         and e.code != 429 and e.code < 500)
+            if permanent or attempt == attempts:
+                return None
+            time.sleep(5 * attempt)
+    return None
+
+# ─── Text helpers ────────────────────────────────────────────────────────────
+
+def clean_text(v: str) -> str:
+    """Strip tags and decode entities (some feeds double-encode them)."""
+    v = re.sub(r"<[^>]+>", " ", v or "")
+    v = re.sub(r"<[^>]+>", " ", unescape(unescape(v)))
+    return re.sub(r"\s+", " ", v).strip()
+
+def shorten(v: str, limit: int) -> str:
+    """Trim to a word boundary with an ellipsis."""
+    if len(v) <= limit:
+        return v
+    return v[:limit].rsplit(" ", 1)[0].rstrip(" ,;:.–—-") + "…"
+
+AI_RE = re.compile(
+    r"\b(a\.?i\.?|agi|artificial intelligence|machine learning|deep learning|neural|"
+    r"llms?|language models?|chatbots?|chatgpt|gpt|openai|anthropic|claude|gemini|"
+    r"deepmind|deepseek|qwen|mistral|llama|copilot|agentic|agents?|robot\w*)\b", re.I)
+
+# Advertorials that feeds mix in with their reporting.
+SPONSORED = re.compile(
+    r"\b(brought to you by|sponsored (by|content|post|article)|paid (post|content)|"
+    r"in partnership with|presented by)\b", re.I)
+
+def is_ai_related(text: str) -> bool:
+    return bool(AI_RE.search(text))
 
 # ─── Date helpers ────────────────────────────────────────────────────────────
 
@@ -164,15 +210,8 @@ def to_dt(v: Any) -> Optional[datetime]:
     return None
 
 def age_str(dt: Optional[datetime]) -> str:
-    if dt is None:
-        return "Recently"
-    delta = datetime.now(timezone.utc) - dt
-    if delta.days == 0:
-        h_val = delta.seconds // 3600
-        return f"{delta.seconds // 60}m ago" if h_val == 0 else f"{h_val}h ago"
-    if delta.days == 1: return "Yesterday"
-    if delta.days < 7:  return f"{delta.days}d ago"
-    return dt.strftime("%b %d, %Y")
+    # The page is static, so "21m ago" would be wrong minutes later: show the date.
+    return dt.strftime("%b %d, %Y") if dt else "Recently"
 
 def long_date(dt: Optional[datetime]) -> str:
     if dt is None: return ""
@@ -196,16 +235,17 @@ def fetch_rss(cfg: Dict) -> List[Dict]:
                 val = getattr(e, attr, None)
                 if isinstance(val, list): val = val[0].get("value", "") if val else ""
                 if val:
-                    desc = re.sub(r"<[^>]+>", " ", val)
-                    desc = re.sub(r"\s+", " ", desc).strip()[:400]
+                    desc = shorten(clean_text(val), 500)
                     break
             dt = None
             for attr in ("published_parsed", "updated_parsed", "created_parsed"):
                 dt = to_dt(getattr(e, attr, None))
                 if dt: break
-            title = getattr(e, "title", "").strip()
+            title = clean_text(getattr(e, "title", ""))
             url   = getattr(e, "link",  "").strip()
             if not title or not url: continue
+            if cfg.get("filter_ai") and not is_ai_related(title): continue
+            if SPONSORED.search(f"{title} {desc[:300]}"): continue
             articles.append({"title": title, "url": url, "desc": desc,
                               "source": cfg["source"], "source_color": cfg["color"],
                               "date": dt, "category": None})
@@ -220,8 +260,11 @@ def fetch_hn() -> List[Dict]:
     print("  HN   Algolia search…", flush=True)
     seen: set = set()
     articles: List[Dict] = []
-    for q in HN_TAGS[:4]:
-        url  = f"{HN_API}?{urllib.parse.urlencode({'query': q, 'tags': 'story', 'hitsPerPage': 15})}"
+    since = int(time.time()) - HN_MAX_AGE_D * 86400
+    for q in HN_TAGS:
+        params = {"query": q, "tags": "story", "hitsPerPage": 30,
+                  "numericFilters": f"points>={HN_MIN_POINTS},created_at_i>{since}"}
+        url  = f"{HN_API}?{urllib.parse.urlencode(params)}"
         raw  = fetch(url)
         if not raw: continue
         try:
@@ -229,16 +272,17 @@ def fetch_hn() -> List[Dict]:
                 oid = hit.get("objectID", "")
                 if oid in seen: continue
                 seen.add(oid)
-                title = hit.get("title", "").strip()
-                if not title: continue
+                title = clean_text(hit.get("title") or "")
+                # Algolia also matches body text, so check the title itself.
+                if not title or not is_ai_related(title): continue
                 story_url = hit.get("url") or f"https://news.ycombinator.com/item?id={oid}"
-                pts   = hit.get("points", 0)
-                cmnts = hit.get("num_comments", 0)
+                pts   = hit.get("points") or 0
+                cmnts = hit.get("num_comments") or 0
                 desc  = f"🔥 {pts} points · {cmnts} comments on Hacker News"
                 dt    = to_dt(hit.get("created_at_i"))
                 articles.append({"title": title, "url": story_url, "desc": desc,
                                   "source": "HackerNews", "source_color": "#f97316",
-                                  "date": dt, "category": None})
+                                  "date": dt, "category": None, "points": pts})
         except Exception as ex:
             print(f"  [!] HN parse: {ex}", file=sys.stderr)
         time.sleep(0.3)
@@ -258,7 +302,7 @@ def fetch_arxiv() -> List[Dict]:
         arts = []
         for entry in root.findall("a:entry", ns):
             title  = (entry.findtext("a:title",   "", ns) or "").replace("\n", " ").strip()
-            summ   = (entry.findtext("a:summary", "", ns) or "").replace("\n", " ").strip()[:350]
+            summ   = (entry.findtext("a:summary", "", ns) or "").replace("\n", " ").strip()
             link   = (entry.findtext("a:id",      "", ns) or "").strip()
             pub    = entry.findtext("a:published", "", ns)
             cats   = [c.get("term","") for c in entry.findall("a:category", ns)]
@@ -279,8 +323,13 @@ def fetch_arxiv() -> List[Dict]:
 def classify(a: Dict) -> str:
     if a.get("category"):
         return a["category"]
-    text   = (a.get("title","") + " " + a.get("desc","")).lower()
-    scores = {cat: sum(1 for kw in cfg["keywords"] if kw in text)
+    title  = a.get("title", "").lower()
+    desc   = a.get("desc", "").lower()
+    # Match at word starts ("rag" must not hit "storage"); titles count triple.
+    def hits(kw: str) -> int:
+        pat = re.compile(r"\b" + re.escape(kw) + (r"\b" if len(kw) <= 3 else ""))
+        return 3 * bool(pat.search(title)) + bool(pat.search(desc))
+    scores = {cat: sum(hits(kw) for kw in cfg["keywords"])
               for cat, cfg in CATEGORIES.items()}
     best   = max(scores, key=lambda k: scores[k])
     return best if scores[best] > 0 else DEFAULT_CATEGORY
@@ -295,11 +344,26 @@ def score(a: Dict) -> float:
         s  += max(0, 10 - age * 0.08)          # decay over ~5 days
     source_bonus = {"arXiv": 2.5, "IEEE Spectrum": 2.0, "MIT Tech Review": 1.8,
                     "TechCrunch": 1.5, "VentureBeat": 1.3, "Wired": 1.3,
-                    "The Verge": 1.2, "HackerNews": 0.8}
+                    "The Verge": 1.2, "HackerNews": 0.8,
+                    "OpenAI": 2.0, "Google DeepMind": 2.0, "Hugging Face": 1.5}
     s += source_bonus.get(a.get("source",""), 1.0)
     tl = len(a.get("title",""))
     if 40 < tl < 130: s += 0.4
+    s += min(a.get("points", 0) / 100, 3)      # community signal, capped
     return s
+
+# ─── Featured ────────────────────────────────────────────────────────────────
+
+def pick_featured(articles: List[Dict], curated: bool = False) -> Optional[Dict]:
+    """Best recent story, preferring edited outlets over raw papers and HN links."""
+    if curated or not articles:
+        return articles[0] if articles else None
+    now    = datetime.now(timezone.utc)
+    recent = [a for a in articles if a.get("date")
+              and (now - a["date"]).total_seconds() / 3600 < MAX_FEATURED_AGE_H]
+    edited = [a for a in recent if a.get("source") not in ("HackerNews", "arXiv")
+              and is_ai_related(a["title"])]
+    return (edited or recent or articles)[0]
 
 # ─── Deduplicate ─────────────────────────────────────────────────────────────
 
@@ -355,6 +419,9 @@ SOURCE_COLORS: Dict[str, str] = {
     "MIT Tech Review":"#a78bfa",
     "arXiv":          "#a78bfa",
     "HackerNews":     "#f97316",
+    "OpenAI":         "#10b981",
+    "Google DeepMind":"#4285f4",
+    "Hugging Face":   "#facc15",
 }
 
 def source_pill(source: str, color: str = "") -> str:
@@ -365,7 +432,7 @@ def source_pill(source: str, color: str = "") -> str:
 def card_html(a: Dict, cat_color: str) -> str:
     title   = h(a.get("title","Untitled"))
     url     = h(a.get("url","#"))
-    desc    = h(a.get("desc","")[:240])
+    desc    = h(shorten(a.get("desc",""), 280))
     src     = a.get("source","")
     src_c   = a.get("source_color","") or SOURCE_COLORS.get(src,"#6b7280")
     age     = age_str(a.get("date"))
@@ -393,7 +460,7 @@ def section_html(cat: str, articles: List[Dict]) -> str:
     <header class="section-hdr">
       <span class="section-icon">{cfg["icon"]}</span>
       <h2 class="section-title">{h(cfg["label"])}</h2>
-      <span class="section-count">{count} stories</span>
+      <span class="section-count">{count} {"story" if count == 1 else "stories"}</span>
     </header>
     <div class="card-grid">
       {cards}
@@ -403,7 +470,7 @@ def section_html(cat: str, articles: List[Dict]) -> str:
 def featured_html(a: Dict) -> str:
     title = h(a.get("title","Untitled"))
     url   = h(a.get("url","#"))
-    desc  = h(a.get("desc","")[:500])
+    desc  = h(shorten(a.get("desc",""), 500))
     src   = a.get("source","")
     src_c = a.get("source_color","") or SOURCE_COLORS.get(src,"#6b7280")
     age   = age_str(a.get("date"))
@@ -453,8 +520,8 @@ PAGE_CSS = r"""
   --border:    rgba(255,255,255,0.06);
   --border-h:  rgba(255,255,255,0.12);
   --text:      #e8eaf6;
-  --muted:     #64748b;
-  --dim:       #334155;
+  --muted:     #94a3b8;
+  --dim:       #7c8aa0;
   font-size: 15px;
 }
 
@@ -643,7 +710,7 @@ main { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem }
 .card-desc {
   font-size: .81rem; color: var(--muted); line-height: 1.55;
   flex-grow: 1;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical;
   overflow: hidden;
 }
 .card-link {
@@ -729,17 +796,25 @@ main { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem }
   box-shadow: 0 4px 12px rgba(0,0,0,.3);
 }
 .scroll-top:hover { background: rgba(99,102,241,.25); transform: translateY(-2px) }
+
+/* four cards read better as 2x2 than as 3 + 1 */
+@media (min-width: 769px) {
+  .card-grid:has(> .card:nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr) }
+}
 """
 
 def full_page(featured: Optional[Dict],
               sections: Dict[str, List[Dict]],
-              issue: int,
-              generated: datetime) -> str:
+              issue_label: str,
+              generated: datetime,
+              edition_href: str = "",
+              home_href: str = "#") -> str:
 
     now_str  = generated.strftime("%B %d, %Y")
     gen_iso  = generated.strftime("%Y-%m-%dT%H:%M:%SZ")
-    total    = sum(len(v) for v in sections.values())
-    src_set  = sorted({a["source"] for v in sections.values() for a in v})
+    total    = sum(len(v) for v in sections.values()) + bool(featured)
+    src_set  = sorted({a["source"] for v in sections.values() for a in v}
+                      | ({featured["source"]} if featured else set()))
 
     featured_block = ""
     if featured:
@@ -767,6 +842,9 @@ def full_page(featured: Optional[Dict],
     )
     stats_block = f'<div class="stats-bar">{stats_items}</div>' if stats_items else ""
 
+    edition_link = (f'<a href="{h(edition_href)}">Latest curated edition</a>'
+                    if edition_href else "")
+
     sources_pills = "".join(f'<span>{h(s)}</span>' for s in src_set[:12])
 
     return f"""<!DOCTYPE html>
@@ -774,9 +852,9 @@ def full_page(featured: Optional[Dict],
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Pulse — Daily AI News Digest · Issue #{issue}</title>
-  <meta name="description" content="Daily curated AI news: research, agents, products, and industry — Issue #{issue}, {now_str}">
-  <meta property="og:title"       content="AI Pulse — Issue #{issue} · {now_str}">
+  <title>AI Pulse — Daily AI News Digest · {issue_label}</title>
+  <meta name="description" content="Daily curated AI news: research, agents, products, and industry — {issue_label}, {now_str}">
+  <meta property="og:title"       content="AI Pulse — {issue_label} · {now_str}">
   <meta property="og:description" content="Daily curated AI news digest covering research breakthroughs, AI agents, new products, and industry.">
   <meta property="og:type"        content="website">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
@@ -790,7 +868,7 @@ def full_page(featured: Optional[Dict],
 
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="#">
+      <a class="brand" href="{home_href}">
         <span class="brand-logo">⚡</span>
         <div>
           <div class="brand-name">AI Pulse</div>
@@ -798,7 +876,7 @@ def full_page(featured: Optional[Dict],
         </div>
       </a>
       <div class="header-right">
-        <span class="issue-badge">Issue #{issue}</span>
+        <span class="issue-badge">{issue_label}</span>
         <span class="header-date"><span class="live-dot"></span>{now_str}</span>
       </div>
     </div>
@@ -816,13 +894,14 @@ def full_page(featured: Optional[Dict],
     <div class="footer-inner">
       <div class="footer-brand">⚡ AI Pulse</div>
       <div class="footer-links">
+        {edition_link}
         <a href="https://github.com/oeway/ai-news-channel" target="_blank" rel="noopener">GitHub</a>
         <a href="https://arxiv.org/list/cs.AI/recent" target="_blank" rel="noopener">arXiv CS.AI</a>
         <a href="https://news.ycombinator.com" target="_blank" rel="noopener">HackerNews</a>
       </div>
       <div class="footer-sources">{sources_pills}</div>
       <div class="footer-note">
-        Auto-generated from {len(src_set)} sources · {total} articles · Last updated {now_str}
+        {len(src_set)} sources · {total} articles · Last updated {now_str}
         <br>Generated at <time datetime="{gen_iso}">{gen_iso}</time>
       </div>
     </div>
@@ -840,6 +919,10 @@ def main() -> None:
     parser.add_argument("--from-json", type=Path, default=None,
                          help="Load a curated article list instead of live-fetching "
                               "(same dedup/classify/score/render pipeline)")
+    parser.add_argument("--output", type=Path, default=None,
+                         help="Write a standalone edition here (e.g. docs/editions/2026-12-28.html) "
+                              "without touching the front page or issue counter")
+    parser.add_argument("--label", default=None, help="Replaces 'Issue #N' in the header")
     args = parser.parse_args()
 
     print("⚡ AI Pulse Newsletter Generator", flush=True)
@@ -848,7 +931,8 @@ def main() -> None:
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
     issue = load_issue() + 1
-    print(f"Generating Issue #{issue}", flush=True)
+    issue_label = args.label or f"Issue #{issue}"
+    print(f"Generating {issue_label}", flush=True)
 
     # ── Fetch ──
     all_articles: List[Dict] = []
@@ -871,44 +955,51 @@ def main() -> None:
     # ── Deduplicate + classify ──
     print("\n[2/4] Deduplicating & classifying…", flush=True)
     articles = dedup(all_articles)
+    if not args.from_json:
+        cutoff   = datetime.now(timezone.utc) - timedelta(days=MAX_AGE_D)
+        articles = [a for a in articles if a.get("date") is None or a["date"] >= cutoff]
     for a in articles:
         a["category"] = classify(a)
     print(f"  After dedup: {len(articles)}", flush=True)
 
-    # ── Sort & bucket ──
+    # ── Sort, feature & bucket ──
     print("\n[3/4] Scoring & sorting…", flush=True)
-    articles.sort(key=score, reverse=True)
+    if not args.from_json:              # curated lists are already in editorial order
+        articles.sort(key=score, reverse=True)
 
+    featured = pick_featured(articles, curated=bool(args.from_json))
     sections: Dict[str, List[Dict]] = {cat: [] for cat in CATEGORIES}
+    per_source: Dict[tuple, int] = {}
     for a in articles:
-        cat = a.get("category", DEFAULT_CATEGORY)
-        if cat in sections and len(sections[cat]) < MAX_PER_CATEGORY:
-            sections[cat].append(a)
+        cat = a["category"]
+        key = (cat, a.get("source", ""))
+        if a is featured or cat not in sections or len(sections[cat]) >= MAX_PER_CATEGORY:
+            continue
+        if not args.from_json and per_source.get(key, 0) >= MAX_PER_SOURCE:
+            continue
+        per_source[key] = per_source.get(key, 0) + 1
+        sections[cat].append(a)
 
-    # ── Featured ──
-    featured: Optional[Dict] = None
-    now = datetime.now(timezone.utc)
-    for a in articles:
-        dt = a.get("date")
-        if dt and (now - dt).total_seconds() / 3600 < MAX_FEATURED_AGE_H:
-            featured = a
-            break
-    if featured is None and articles:
-        featured = articles[0]
-
-    total = sum(len(v) for v in sections.values())
+    total = sum(len(v) for v in sections.values()) + bool(featured)
     print(f"  Sections: {', '.join(f'{k}:{len(v)}' for k,v in sections.items() if v)}", flush=True)
     print(f"  Total placed: {total}", flush=True)
 
     # ── Render ──
     print("\n[4/4] Rendering HTML…", flush=True)
     generated = datetime.now(timezone.utc)
-    html_out  = full_page(featured, sections, issue, generated)
-    OUTPUT.write_text(html_out, encoding="utf-8")
-    save_issue(issue)
+    output    = args.output or OUTPUT
+    editions  = sorted((DOCS_DIR / "editions").glob("*.html"))
+    html_out  = full_page(
+        featured, sections, issue_label, generated,
+        edition_href=f"editions/{editions[-1].name}" if editions and not args.output else "",
+        home_href="../" if args.output else "#")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(html_out, encoding="utf-8")
+    if not args.output:
+        save_issue(issue)
 
-    print(f"\n✅ Written to {OUTPUT}", flush=True)
-    print(f"   Issue #{issue} · {total} articles · {generated.strftime('%Y-%m-%dT%H:%M:%SZ')}")
+    print(f"\n✅ Written to {output}", flush=True)
+    print(f"   {issue_label} · {total} articles · {generated.strftime('%Y-%m-%dT%H:%M:%SZ')}")
 
 
 if __name__ == "__main__":
